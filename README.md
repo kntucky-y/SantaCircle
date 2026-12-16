@@ -25,7 +25,7 @@ Only the organizer needs an account, and even they **can't see who drew whom** i
 <img src=".github/readme/screens.webp" width="100%" alt="Joining a circle, waiting for the draw, the wrapped present, and the person inside it" />
 
 <p align="center">
-  <img src=".github/readme/organizer.webp" width="50%" alt="The organizer's page in the light theme, with eight people in the circle" /><!--
+  <img src=".github/readme/organizer.webp" width="50%" alt="The organizer's page in the light theme, with nine people in the circle" /><!--
   --><img src=".github/readme/drawn.webp" width="50%" alt="The organizer's page in the dark theme, after names are drawn" />
 </p>
 
