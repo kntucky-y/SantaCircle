@@ -7,10 +7,11 @@ including the organizer, can see who drew whom in the app.
 
 1. The organizer signs in with Google and creates an event (name, budget, exchange date).
 2. They paste one link in the group chat.
-3. Each person opens it, types their name, picks a 6-digit PIN and adds a wishlist.
+3. Each person opens it, types their name, picks a character and a 6-digit PIN, and
+   adds a wishlist.
 4. The organizer presses **Draw names**.
-5. Everyone opens the same link, enters their PIN, and opens a tag to see their person and that
-   person's wishlist.
+5. Everyone opens the same link, enters their PIN, and unwraps a present to see their person and
+   that person's wishlist.
 
 ## Decisions
 
@@ -38,7 +39,7 @@ including the organizer, can see who drew whom in the app.
 ## Data
 
 - `events`: owner, name, note, date, budget, currency, random `join_code`, status, draw count
-- `participants`: name (unique per event), PIN hash, failed tries, lock time
+- `participants`: name (unique per event), character, PIN hash, failed tries, lock time
 - `exclusions`: pairs who can't draw each other, stored once in a fixed order
 - `assignments`: one row per giver
 - `wishlist_items`: name, note, link, position
@@ -54,7 +55,7 @@ including the organizer, can see who drew whom in the app.
 - An organizer can reset a PIN, and the participant sees when that last happened.
 - The draw is saved by one locked database function that rechecks people, rules and status.
 - The draw animation uses random threads, never real pairs. A match is sent to the browser only when
-  its owner opens the tag.
+  its owner opens the present.
 
 Known limits: anyone with the group link can see the names in that event, and whoever runs the
 database can read it directly.
