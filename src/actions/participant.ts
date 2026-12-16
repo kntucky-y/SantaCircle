@@ -1,0 +1,150 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { done, failed, fromDatabase, invalid, type ActionResult } from "@/lib/action-result";
+import { createServiceClient } from "@/lib/supabase/service";
+import { idSchema, joinSchema, signInSchema, wishSchema } from "@/lib/validation";
+import {
+  forgetPerson,
+  getPerson,
+  getWishlist,
+  newSessionToken,
+  rememberPerson,
+  type Wish,
+} from "@/server/participant";
+import { visitorKey, withinLimit } from "@/server/rate-limit";
+
+const MAX_WISHES = 20;
+const signedOut = failed("You've been signed out. Refresh the page and enter your PIN.");
+const slowDown = failed("Too many tries from this connection. Wait a few minutes and try again.");
+
+/** Mobile networks put many people behind one address, so these limits leave room for a group. */
+const limits = {
+  join: async () => withinLimit(`join:${await visitorKey()}`, 60, 3600),
+  signIn: async () => withinLimit(`pin:${await visitorKey()}`, 60, 900),
+  wish: (personId: string) => withinLimit(`wish:${personId}`, 120, 3600),
+};
+
+export async function joinCircle(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const parsed = joinSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return invalid(parsed.error);
+  if (!(await limits.join())) return slowDown;
+
+  const { token, tokenHash } = newSessionToken();
+  const { error } = await createServiceClient().rpc("join_event", {
+    p_code: code,
+    p_name: parsed.data.name,
+    p_pin: parsed.data.pin,
+    p_token_hash: tokenHash,
+  });
+  if (error?.message === "name_taken") return { ok: false, fields: { name: fromDatabase(error).message } };
+  if (error) return fromDatabase(error);
+
+  await rememberPerson(code, token);
+  revalidatePath(`/c/${code}`);
+  return done;
+}
+
+export async function comeBack(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const parsed = signInSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return invalid(parsed.error);
+  if (!(await limits.signIn())) return slowDown;
+
+  const { token, tokenHash } = newSessionToken();
+  const { data, error } = await createServiceClient().rpc("sign_in_participant", {
+    p_code: code,
+    p_participant_id: parsed.data.participantId,
+    p_pin: parsed.data.pin,
+    p_token_hash: tokenHash,
+  });
+  if (error) return fromDatabase(error);
+  if (data === "locked") return failed("Too many wrong PINs. Try again in 15 minutes, or ask your organizer to reset it.");
+  if (data !== "ok") return { ok: false, fields: { pin: "That PIN doesn't match. Try again." } };
+
+  await rememberPerson(code, token);
+  revalidatePath(`/c/${code}`);
+  return done;
+}
+
+export async function leaveDevice(code: string): Promise<void> {
+  await forgetPerson(code);
+  revalidatePath(`/c/${code}`);
+}
+
+export async function addWish(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const person = await getPerson(code);
+  if (!person) return signedOut;
+  const parsed = wishSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return invalid(parsed.error);
+  if (!(await limits.wish(person.id))) return slowDown;
+
+  const supabase = createServiceClient();
+  const existing = await supabase
+    .from("wishlist_items")
+    .select("position")
+    .eq("participant_id", person.id)
+    .order("position", { ascending: false });
+  if (existing.error) return fromDatabase(existing.error);
+  if (existing.data.length >= MAX_WISHES) return failed(`That's the limit of ${MAX_WISHES}. Remove one to add another.`);
+
+  const { error } = await supabase
+    .from("wishlist_items")
+    .insert({ ...parsed.data, participant_id: person.id, position: (existing.data[0]?.position ?? -1) + 1 });
+  if (error) return fromDatabase(error);
+  revalidatePath(`/c/${code}`);
+  return done;
+}
+
+export async function updateWish(code: string, wishId: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const person = await getPerson(code);
+  if (!person) return signedOut;
+  const id = idSchema.safeParse(wishId);
+  const parsed = wishSchema.safeParse(Object.fromEntries(form));
+  if (!id.success) return failed("That item is gone. Refresh the page.");
+  if (!parsed.success) return invalid(parsed.error);
+  if (!(await limits.wish(person.id))) return slowDown;
+
+  const { data, error } = await createServiceClient()
+    .from("wishlist_items")
+    .update(parsed.data)
+    .match({ id: id.data, participant_id: person.id })
+    .select("id");
+  if (error) return fromDatabase(error);
+  if (data.length === 0) return failed("That item is gone. Refresh the page.");
+  revalidatePath(`/c/${code}`);
+  return done;
+}
+
+export async function removeWish(code: string, wishId: string): Promise<ActionResult> {
+  const person = await getPerson(code);
+  if (!person) return signedOut;
+  const id = idSchema.safeParse(wishId);
+  if (!id.success) return done;
+
+  const { error } = await createServiceClient()
+    .from("wishlist_items")
+    .delete()
+    .match({ id: id.data, participant_id: person.id });
+  if (error) return fromDatabase(error);
+  revalidatePath(`/c/${code}`);
+  return done;
+}
+
+export type Reveal = { ok: true; name: string; wishes: Wish[] } | { ok: false; message: string };
+
+/** Sends one match to its owner, and only when they open the tag. */
+export async function openTag(code: string): Promise<Reveal> {
+  const person = await getPerson(code);
+  if (!person) return { ok: false, message: signedOut.message! };
+
+  const { data, error } = await createServiceClient()
+    .from("assignments")
+    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name)")
+    .match({ event_id: person.event_id, giver_id: person.id })
+    .maybeSingle();
+  if (error) return { ok: false, message: fromDatabase(error).message! };
+  if (!data || person.eventStatus !== "drawn") {
+    return { ok: false, message: "The draw was undone. Wait for your organizer to draw again." };
+  }
+  return { ok: true, name: data.recipient.name, wishes: await getWishlist(data.recipient.id) };
+}
