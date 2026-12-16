@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "env:local": "node scripts/write-local-env.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
