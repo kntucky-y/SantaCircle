@@ -194,6 +194,43 @@ function Parol() {
   );
 }
 
+/** A Christmas goddess: a crown of ice, a halo of light and a blue gown trimmed with snow. */
+function Goddess() {
+  return (
+    <>
+      <circle cx="50" cy="43" r="41" fill="var(--art-blue-light)" />
+      <path d="M19 24l1.8 5.2L26 31l-5.2 1.8L19 38l-1.8-5.2L12 31l5.2-1.8ZM81 24l1.8 5.2L88 31l-5.2 1.8L81 38l-1.8-5.2L74 31l5.2-1.8Z" fill="var(--art-gold)" />
+      <path d="M50 14C32 14 27 27 27 40c0 14-11 18-9 33 2 11 11 15 20 13h24c9 2 18-2 20-13 2-15-9-19-9-33 0-13-5-26-23-26Z" fill="var(--art-hair)" />
+      <path d="M44.5 55h11v12c10 2 18 5 20 13q-12 12-25.5 12T24.5 80c2-8 10-11 20-13Z" fill="var(--art-fair)" />
+      <path d="M44.5 60.5q5.5 4.5 11 0V65q-5.5 4-11 0Z" fill="var(--art-skin-deep)" opacity=".7" />
+      <path d="M22 79c8-5 17-3 22 3q6 4.5 12 0c5-6 14-8 22-3 5 8 8 20 8 33H14c0-13 3-25 8-33Z" fill="var(--art-blue)" />
+      <path d="M44 84q6 4 12 0l7 28H37Z" fill="var(--art-blue-deep)" opacity=".45" />
+      <path d="M22 79c8-5 17-3 22 3q6 4.5 12 0c5-6 14-8 22-3" stroke="var(--art-snow)" strokeWidth="5.5" {...line} />
+      <path d="M50 78l2 4.3 4.7.6-3.5 3.2.9 4.7-4.1-2.3-4.1 2.3.9-4.7-3.5-3.2 4.7-.6Z" fill="var(--art-gold)" />
+      <g fill="var(--art-snow)" opacity=".9">
+        <circle cx="29" cy="92" r="1.7" />
+        <circle cx="71" cy="92" r="1.7" />
+        <circle cx="35" cy="100" r="1.7" />
+        <circle cx="65" cy="100" r="1.7" />
+      </g>
+      <ellipse cx="50" cy="45" rx="17.5" ry="17.5" fill="var(--art-fair)" />
+      <path d="M50 23C34 23 30 35 31 51c8-4 16-11 19-22 3 11 11 18 19 22 1-16-3-28-19-28Z" fill="var(--art-hair)" />
+      <path d="M31 27l3-13 8 7 8-15 8 15 8-7 3 13q-19-8-38 0Z" fill="var(--art-snow)" />
+      <path d="M50 12l3.6 6-3.6 6-3.6-6Z" fill="var(--art-blue)" />
+      <Eyes y={47} gap={7.5} r={2.5} />
+      <path d="M39.8 46.5 36.8 47.6M60.2 46.5l3 1.1" stroke="var(--art-ink)" strokeWidth="1.5" {...line} />
+      <Cheeks y={53} gap={11.5} r={3.2} />
+      <path d="M45.5 54.5q4.5 4 9 0" stroke="var(--art-red-deep)" strokeWidth="2" {...line} />
+      <g fill="var(--art-snow)">
+        <circle cx="25" cy="58" r="1.8" />
+        <circle cx="75" cy="58" r="1.8" />
+        <circle cx="23" cy="69" r="1.5" />
+        <circle cx="77" cy="69" r="1.5" />
+      </g>
+    </>
+  );
+}
+
 const DRAWINGS: Record<Avatar, () => ReactNode> = {
   santa: Santa,
   "mrs-claus": MrsClaus,
@@ -203,6 +240,7 @@ const DRAWINGS: Record<Avatar, () => ReactNode> = {
   gingerbread: Gingerbread,
   penguin: Penguin,
   parol: Parol,
+  goddess: Goddess,
 };
 
 /** Backgrounds chosen so each character stands out, the white ones most of all. */
@@ -215,6 +253,7 @@ const BACKDROPS: Record<Avatar, string> = {
   gingerbread: "bg-gold",
   penguin: "bg-accent-soft",
   parol: "bg-ribbon-soft",
+  goddess: "bg-gold",
 };
 
 /** The bare drawing, 100 units wide, for placing inside a larger scene. */
