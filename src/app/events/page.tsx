@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Circle } from "@/components/circle/circle";
+import { CharacterTrio } from "@/components/art/character-trio";
+import { CharacterFace } from "@/components/art/characters";
 import { ButtonLink } from "@/components/ui/button";
+import { toAvatar } from "@/lib/avatars";
 import { formatCount, formatDate } from "@/lib/format";
 import { requireOrganizer } from "@/server/organizer";
 
@@ -17,14 +19,14 @@ export default async function EventsPage() {
   const { supabase } = await requireOrganizer();
   const { data: events, error } = await supabase
     .from("events")
-    .select("id, name, status, exchange_date, participants!participants_event_id_fkey(id)")
+    .select("id, name, status, exchange_date, participants!participants_event_id_fkey(id, avatar)")
     .order("created_at", { ascending: false });
   if (error) throw new Error("Could not load events", { cause: error });
 
   if (events.length === 0) {
     return (
       <div className="mx-auto grid max-w-md justify-items-center gap-6 py-12 text-center">
-        <Circle seats={[]} state="gather" className="max-w-56" />
+        <CharacterTrio avatars={["parol", "santa", "mrs-claus"]} className="justify-center" />
         <div className="grid gap-2">
           <h1 className="text-3xl font-semibold leading-tight">Start your first circle</h1>
           <p className="text-muted">Name it, share one link, and draw when everyone&apos;s in.</p>
@@ -54,7 +56,14 @@ export default async function EventsPage() {
                   {event.exchange_date && `, swapping on ${formatDate(event.exchange_date)}`}
                 </span>
               </span>
-              <span className={`rounded-chip px-3 py-1 text-sm ${STATUS[event.status].tone}`}>{STATUS[event.status].label}</span>
+              <span className="flex items-center gap-4">
+                <span className="flex -space-x-2">
+                  {event.participants.slice(0, 5).map((person) => (
+                    <CharacterFace key={person.id} avatar={toAvatar(person.avatar)} className="w-9 ring-2 ring-canvas" />
+                  ))}
+                </span>
+                <span className={`rounded-chip px-3 py-1 text-sm ${STATUS[event.status].tone}`}>{STATUS[event.status].label}</span>
+              </span>
             </Link>
           </li>
         ))}

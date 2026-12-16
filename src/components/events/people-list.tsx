@@ -1,7 +1,9 @@
+import { toAvatar } from "@/lib/avatars";
 import { removePerson, resetPin } from "@/actions/events";
+import { CharacterFace } from "@/components/art/characters";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 
-export type Person = { id: string; name: string; has_pin: boolean; has_wishlist: boolean };
+export type Person = { id: string; name: string; avatar: string; has_pin: boolean; has_wishlist: boolean };
 
 export function PeopleList({ eventId, people, locked }: { eventId: string; people: Person[]; locked: boolean }) {
   if (people.length === 0) {
@@ -12,12 +14,15 @@ export function PeopleList({ eventId, people, locked }: { eventId: string; peopl
     <ul className="divide-y divide-line">
       {people.map((person) => (
         <li key={person.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-          <div className="min-w-0">
-            <p className="truncate font-medium">{person.name}</p>
-            <p className="text-sm text-muted">
-              {person.has_wishlist ? "Wishlist added" : "No wishlist yet"}
-              {!person.has_pin && ", needs a new PIN"}
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <CharacterFace avatar={toAvatar(person.avatar)} className="w-11" />
+            <div className="min-w-0">
+              <p className="font-medium wrap-anywhere">{person.name}</p>
+              <p className="text-sm text-muted">
+                {person.has_wishlist ? "Wishlist added" : "No wishlist yet"}
+                {!person.has_pin && ", needs a new PIN"}
+              </p>
+            </div>
           </div>
           <div className="-mx-2 flex">
             {person.has_pin && (
