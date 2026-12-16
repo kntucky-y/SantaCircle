@@ -5,7 +5,6 @@ import { Questions } from "@/components/landing/questions";
 import { Reveal } from "@/components/landing/reveal";
 import { Steps } from "@/components/landing/steps";
 import { WhoSeesWhat } from "@/components/landing/who-sees-what";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -66,7 +65,6 @@ export default function HomePage() {
 
         <NightScene />
       </main>
-      <SiteFooter />
     </>
   );
 }
