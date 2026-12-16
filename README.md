@@ -108,15 +108,15 @@ organizer's side with a throwaway account.
 
 <br />
 
-1. **Supabase.** Create a project in Singapore, then run `npx supabase link` and
-   `npx supabase db push`.
+1. **Supabase.** Create a project in Tokyo, then run `npx supabase login` and
+   `npx supabase db push --remote=<project>`.
 2. **Google Cloud.** Create a web OAuth client with
    `https://<project>.supabase.co/auth/v1/callback` as its redirect address. Paste the client ID
    and secret into Supabase, under Authentication, Google.
 3. **Supabase again.** Set the Site URL to the site's address, add `<address>/auth/callback` as a
    redirect URL, and turn the Email provider off.
 4. **Vercel.** Import the repo and add the four variables above. [`vercel.json`](vercel.json) runs
-   the server in Singapore, next to the database.
+   the server in Tokyo, next to the database. If your project is elsewhere, change the region.
 
 </details>
 
