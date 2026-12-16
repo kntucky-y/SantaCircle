@@ -5,12 +5,12 @@ import { Circle } from "@/components/circle/circle";
 import { EventFacts } from "@/components/events/event-facts";
 import { LiveRefresh } from "@/components/live-refresh";
 import { GiftTag } from "@/components/participant/gift-tag";
-import { JoinPanel } from "@/components/participant/join-panel";
+import { FrontDoor } from "@/components/participant/front-door";
 import { WishlistEditor } from "@/components/participant/wishlist-editor";
 import { SiteHeader } from "@/components/site-header";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { formatCount, formatMoment } from "@/lib/format";
+import { formatMoment } from "@/lib/format";
 import { getCircle, getPerson, getWishlist } from "@/server/participant";
 
 export async function generateMetadata({ params }: PageProps<"/c/[code]">): Promise<Metadata> {
@@ -54,19 +54,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
         {event.status === "cancelled" ? (
           <Notice>This circle was cancelled by its organizer. No gifts needed.</Notice>
         ) : !person ? (
-          <div className="grid items-start gap-12 md:grid-cols-2">
-            <JoinPanel code={code} people={people} canJoin={open} />
-            <div className="grid gap-4 text-center md:order-first">
-              <Circle seats={seats} state={drawn ? "tied" : "gather"} />
-              <p className="text-muted">
-                {drawn
-                  ? "Names are drawn. Your person is waiting."
-                  : people.length === 0
-                    ? "Be the first one in."
-                    : `${formatCount(people.length, "person", "people")} in so far.`}
-              </p>
-            </div>
-          </div>
+          <FrontDoor code={code} people={people} drawn={drawn} />
         ) : (
           <div className="grid items-start gap-12 md:grid-cols-2">
             <div className="grid gap-6">

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { comeBack, joinCircle } from "@/actions/participant";
+import { CharacterFace } from "@/components/art/characters";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -76,25 +76,35 @@ function PinForm({ code, person, onBack }: { code: string; person: ListedPerson;
   );
 }
 
-export function JoinPanel({ code, people, canJoin }: { code: string; people: ListedPerson[]; canJoin: boolean }) {
-  const [personId, setPersonId] = useState<string>();
+type Props = {
+  code: string;
+  people: ListedPerson[];
+  canJoin: boolean;
+  personId: string | undefined;
+  onPick: (id: string | undefined) => void;
+};
+
+export function JoinPanel({ code, people, canJoin, personId, onPick }: Props) {
   const person = people.find(({ id }) => id === personId);
 
   if (person) {
     return (
       <section className="grid gap-6" aria-labelledby="pin-title">
-        <h2 id="pin-title" className="text-2xl font-semibold wrap-anywhere">
-          Welcome back, {person.name}
-        </h2>
-        <PinForm key={person.id} code={code} person={person} onBack={() => setPersonId(undefined)} />
+        <div className="flex items-center gap-4">
+          <CharacterFace avatar={person.avatar} className="hop w-20" />
+          <h2 id="pin-title" className="text-2xl leading-tight font-semibold wrap-anywhere">
+            Welcome back, {person.name}
+          </h2>
+        </div>
+        <PinForm key={person.id} code={code} person={person} onBack={() => onPick(undefined)} />
       </section>
     );
   }
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       {canJoin && (
-        <section className="grid gap-6" aria-labelledby="join-title">
+        <section className="grid grid-cols-1 gap-6" aria-labelledby="join-title">
           <h2 id="join-title" className="text-2xl font-semibold">
             Take your seat
           </h2>
@@ -102,14 +112,15 @@ export function JoinPanel({ code, people, canJoin }: { code: string; people: Lis
         </section>
       )}
       {people.length > 0 && (
-        <section className="grid gap-4" aria-labelledby="back-title">
+        <section className="grid grid-cols-1 gap-4" aria-labelledby="back-title">
           <h2 id="back-title" className={canJoin ? "text-lg font-semibold" : "text-2xl font-semibold"}>
             {canJoin ? "Already joined? Tap your name" : "Tap your name"}
           </h2>
           <ul className="flex flex-wrap gap-2">
-            {people.map(({ id, name }) => (
+            {people.map(({ id, name, avatar }) => (
               <li key={id} className="max-w-full">
-                <Button variant="quiet" onClick={() => setPersonId(id)} className="max-w-full wrap-anywhere">
+                <Button variant="quiet" onClick={() => onPick(id)} className="max-w-full py-1 pl-2 text-left wrap-anywhere">
+                  <CharacterFace avatar={avatar} className="w-9" />
                   {name}
                 </Button>
               </li>
