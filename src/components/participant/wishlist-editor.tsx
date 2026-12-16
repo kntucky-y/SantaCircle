@@ -1,0 +1,149 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { addWish, removeWish, updateWish } from "@/actions/participant";
+import { Button } from "@/components/ui/button";
+import { TextArea, TextField } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { useFormAction } from "@/components/ui/use-form-action";
+import type { ActionResult } from "@/lib/action-result";
+import type { Wish } from "@/server/participant";
+import { WishDetails } from "./wish-details";
+
+type FormProps = {
+  action: (previous: ActionResult, form: FormData) => Promise<ActionResult>;
+  wish?: Wish;
+  onDone: () => void;
+  onCancel?: () => void;
+};
+
+function WishForm({ action, wish, onDone, onCancel }: FormProps) {
+  const { result, submit, busy, typedValue } = useFormAction(async (previous, form) => {
+    const next = await action(previous, form);
+    if (next.ok) onDone();
+    return next;
+  });
+
+  return (
+    <form action={submit} noValidate className="grid gap-4">
+      <TextField
+        label="What would you like?"
+        name="name"
+        placeholder="A good coffee mug"
+        maxLength={120}
+        defaultValue={typedValue("name") ?? wish?.name}
+        error={result.fields?.name}
+      />
+      <TextField
+        label="Link"
+        name="url"
+        inputMode="url"
+        autoCapitalize="none"
+        hint="Optional. Paste it from Shopee, Lazada or anywhere else."
+        defaultValue={typedValue("url") ?? wish?.url ?? ""}
+        error={result.fields?.url}
+      />
+      <TextArea
+        label="Note"
+        name="note"
+        rows={2}
+        placeholder="Size, colour, or anything else that helps"
+        maxLength={300}
+        hint="Optional"
+        defaultValue={typedValue("note") ?? wish?.note ?? ""}
+        error={result.fields?.note}
+      />
+      {result.message && <Notice tone="error">{result.message}</Notice>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" busy={busy}>
+          {wish ? "Save" : "Add to my wishlist"}
+        </Button>
+        {onCancel && (
+          <Button variant="plain" disabled={busy} onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function WishRow({ code, wish }: { code: string; wish: Wish }) {
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string>();
+  const [removing, startRemoving] = useTransition();
+
+  if (editing) {
+    return (
+      <WishForm
+        action={updateWish.bind(null, code, wish.id)}
+        wish={wish}
+        onDone={() => setEditing(false)}
+        onCancel={() => setEditing(false)}
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-start justify-between gap-4">
+        <WishDetails wish={wish} />
+        <div className="-mt-2 -mr-2 flex shrink-0">
+          <Button variant="plain" className="px-2 text-sm" aria-label={`Edit ${wish.name}`} onClick={() => setEditing(true)}>
+            Edit
+          </Button>
+          <Button
+            variant="plain"
+            className="px-2 text-sm"
+            aria-label={`Remove ${wish.name}`}
+            busy={removing}
+            onClick={() =>
+              startRemoving(async () => {
+                const result = await removeWish(code, wish.id);
+                if (!result.ok) setError(result.message);
+              })
+            }
+          >
+            Remove
+          </Button>
+        </div>
+      </div>
+      {error && <Notice tone="error">{error}</Notice>}
+    </div>
+  );
+}
+
+export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] }) {
+  const [adding, setAdding] = useState(false);
+
+  return (
+    <section aria-labelledby="wishlist-title" className="grid gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
+      <div>
+        <h2 id="wishlist-title" className="text-xl font-semibold">
+          Your wishlist
+        </h2>
+        <p className="text-muted">Only the person who draws you can see it. You can change it any time.</p>
+      </div>
+      {wishes.length > 0 && (
+        <ul className="divide-y divide-line">
+          {wishes.map((wish) => (
+            <li key={wish.id} className="py-4 first:pt-0">
+              <WishRow code={code} wish={wish} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding || wishes.length === 0 ? (
+        <WishForm
+          action={addWish.bind(null, code)}
+          onDone={() => setAdding(false)}
+          onCancel={wishes.length > 0 ? () => setAdding(false) : undefined}
+        />
+      ) : (
+        <Button variant="quiet" className="justify-self-start" onClick={() => setAdding(true)}>
+          Add another wish
+        </Button>
+      )}
+    </section>
+  );
+}
