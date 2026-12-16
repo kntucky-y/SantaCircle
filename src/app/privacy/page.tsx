@@ -26,8 +26,15 @@ export default function PrivacyPage() {
       <Part title="Services we rely on">
         <p>Google handles organizer sign-in, Supabase stores the data, and Vercel hosts the site.</p>
       </Part>
-      <Part title="Deleting your data">
+      <Part title="Deleting your data and getting in touch">
         <p>You can remove wishlist items yourself. Ask your organizer to remove you, or to delete the circle, which erases everything in it for good.</p>
+        <p>
+          If you organize and want your account and circles deleted, email the address on{" "}
+          <a href="https://github.com/kntucky-y" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4 hover:text-accent">
+            kntucky-y&apos;s GitHub profile<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          . GitHub only shows it when you&apos;re signed in there.
+        </p>
       </Part>
     </TextPage>
   );
