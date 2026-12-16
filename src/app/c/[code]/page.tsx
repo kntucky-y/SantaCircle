@@ -81,7 +81,8 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
               {drawn ? (
                 <>
                   {event.draw_count > 1 && <Notice>Names were drawn again, so you may have a new person.</Notice>}
-                  <GiftReveal code={code} name={person.name} />
+                  {/* A new draw starts with a wrapped gift, even if the old one was open. */}
+                  <GiftReveal key={event.draw_count} code={code} name={person.name} />
                 </>
               ) : (
                 <div className="grid grid-cols-1 gap-10 text-center">
