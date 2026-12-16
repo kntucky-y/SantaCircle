@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "quiet" | "danger" | "plain";
+type Variant = "primary" | "quiet" | "danger" | "plain" | "snow";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-on-accent hover:-translate-y-0.5 hover:shadow-lift",
   quiet: "border border-line bg-surface text-ink hover:-translate-y-0.5 hover:shadow-lift",
   danger: "bg-danger-soft text-danger hover:-translate-y-0.5 hover:shadow-lift",
+  /** For dark illustrated backgrounds, where the usual accent would disappear. */
+  snow: "bg-on-night text-night hover:-translate-y-0.5 focus-visible:outline-on-night",
   plain: "text-muted hover:bg-accent-soft hover:text-ink",
 };
 
