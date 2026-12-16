@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { leaveDevice } from "@/actions/participant";
 import { Circle } from "@/components/circle/circle";
+import { PeopleCount } from "@/components/circle/people-count";
 import { EventFacts } from "@/components/events/event-facts";
 import { LiveRefresh } from "@/components/live-refresh";
 import { FrontDoor } from "@/components/participant/front-door";
 import { GiftReveal } from "@/components/participant/gift-reveal";
 import { WishlistEditor } from "@/components/participant/wishlist-editor";
+import { CharacterFace } from "@/components/art/characters";
+import { LightString } from "@/components/art/light-string";
+import { Village } from "@/components/art/village";
 import { SiteHeader } from "@/components/site-header";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -45,14 +49,19 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
           </form>
         )}
       </SiteHeader>
-      <main className="mx-auto grid max-w-5xl gap-8 px-4 pt-4 pb-24 sm:px-6">
+      <LightString />
+      <main className="mx-auto grid w-full max-w-5xl gap-8 overflow-x-clip px-4 pt-4 pb-16 sm:px-6">
         <div className="grid gap-3">
           <h1 className="text-3xl leading-tight font-semibold wrap-anywhere sm:text-4xl">{event.name}</h1>
           <EventFacts {...event} />
         </div>
 
         {event.status === "cancelled" ? (
-          <Notice>This circle was cancelled by its organizer. No gifts needed.</Notice>
+          <div className="mx-auto grid max-w-md justify-items-center gap-4 py-6 text-center">
+            <CharacterFace avatar="snowman" className="w-40" />
+            <h2 className="text-2xl font-semibold">This circle was cancelled</h2>
+            <p className="text-muted">The organizer called it off, so there are no gifts to buy.</p>
+          </div>
         ) : !person ? (
           <FrontDoor code={code} people={people} drawn={drawn} />
         ) : (
@@ -69,10 +78,9 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                   <GiftReveal code={code} name={person.name} />
                 </>
               ) : (
-                <div className="grid gap-6 text-center">
+                <div className="grid gap-10 text-center">
                   <Circle seats={seats} state="gather">
-                    <p className="text-3xl leading-tight font-semibold">{people.length}</p>
-                    <p className="text-sm text-muted">{people.length === 1 ? "person in" : "people in"}</p>
+                    <PeopleCount count={people.length} />
                   </Circle>
                   <div className="grid gap-2">
                     <h2 className="text-2xl font-semibold wrap-anywhere">You&apos;re in, {person.name}</h2>
@@ -89,6 +97,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
           </div>
         )}
       </main>
+      <Village />
     </>
   );
 }

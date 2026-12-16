@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script>{themeScript}</script>
       </head>
-      <body className="min-h-dvh font-sans text-base leading-relaxed antialiased">
+      <body className="flex min-h-dvh flex-col font-sans text-base leading-relaxed antialiased">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

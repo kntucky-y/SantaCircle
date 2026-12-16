@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { signOut } from "@/actions/auth";
+import { LightString } from "@/components/art/light-string";
+import { Village } from "@/components/art/village";
 import { SiteHeader } from "@/components/site-header";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -14,7 +16,9 @@ export default function EventsLayout({ children }: { children: ReactNode }) {
           <SubmitButton variant="plain">Sign out</SubmitButton>
         </form>
       </SiteHeader>
-      <main className="mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6">{children}</main>
+      <LightString />
+      <main className="mx-auto w-full max-w-5xl overflow-x-clip px-4 pt-6 pb-16 sm:px-6">{children}</main>
+      <Village />
     </>
   );
 }

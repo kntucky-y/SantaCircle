@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signInWithGoogle } from "@/actions/auth";
+import { CharacterTrio } from "@/components/art/character-trio";
+import { LightString } from "@/components/art/light-string";
+import { Village } from "@/components/art/village";
 import { SiteHeader } from "@/components/site-header";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Notice } from "@/components/ui/notice";
@@ -16,7 +19,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto grid max-w-md gap-6 px-4 py-12 sm:py-24">
+      <LightString />
+      <main className="mx-auto grid w-full max-w-md gap-6 px-4 py-8 sm:py-16">
+        <CharacterTrio avatars={["elf", "santa", "reindeer"]} />
         <div className="grid gap-2">
           <h1 className="text-3xl font-semibold leading-tight">Sign in to run a circle</h1>
           <p className="text-muted">Only the organizer needs an account. Everyone else joins with the group link.</p>
@@ -33,6 +38,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           .
         </p>
       </main>
+      <Village />
     </>
   );
 }
