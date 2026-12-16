@@ -18,10 +18,11 @@ export function SiteHeader({ children, homeHref = "/" }: { children?: ReactNode;
 
   return (
     <header className="sticky top-0 z-40 h-20">
+      {/* Blurring what scrolls underneath is too much work for many phones, so they get a near-solid bar. */}
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 top-0 h-16 border-b border-line bg-canvas/80 backdrop-blur-md transition-opacity duration-300 ease-soft",
+          "absolute inset-x-0 top-0 h-16 border-b border-line bg-canvas/95 sm:bg-canvas/80 sm:backdrop-blur-md transition-opacity duration-300 ease-soft",
           scrolled ? "opacity-100" : "opacity-0",
         )}
       />
