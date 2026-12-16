@@ -95,6 +95,24 @@ test("people come back with a PIN and late arrivals can't join", async ({ browse
     await other.getByRole("button", { name: "Open your gift" }).click();
     await expect(other.getByText("The draw was undone.")).toBeVisible();
   });
+
+  await test.step("someone else claiming a reset name can't hide it from the owner", async () => {
+    await organizer.getByRole("button", { name: "Reset PIN for Mia" }).click();
+    await organizer.getByRole("dialog").getByRole("button", { name: "Reset PIN" }).click();
+    await expect(organizer.getByText("needs a new PIN")).toBeVisible();
+
+    const peeker = await (await browser.newContext(phone)).newPage();
+    await peeker.goto(link);
+    await peeker.getByRole("button", { name: "I'm Mia" }).click();
+    await peeker.getByLabel("Choose a new PIN").fill("111111");
+    await peeker.getByRole("button", { name: "Continue" }).click();
+    await expect(peeker.getByRole("heading", { name: "You're in, Mia" })).toBeVisible();
+
+    await other.goto(link);
+    await other.getByRole("button", { name: "I'm Mia" }).click();
+    await expect(other.getByLabel("Your PIN")).toBeVisible();
+    await expect(other.getByText("This PIN was reset on")).toBeVisible();
+  });
 });
 
 test("strangers and other organizers are kept out", async ({ browser, baseURL, page }) => {
