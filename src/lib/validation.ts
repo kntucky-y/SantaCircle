@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AVATARS } from "./avatars";
 import { CURRENCIES } from "./currencies";
 
 const tidy = (value: string) => value.trim().replace(/\s+/g, " ");
@@ -24,6 +25,7 @@ export const pinSchema = text.pipe(z.string().regex(/^\d{6}$/, "Use exactly 6 di
 export const joinSchema = z.object({
   name: text.transform(tidy).pipe(z.string().min(1, "Enter your name.").max(40, "Keep it under 40 characters.")),
   pin: pinSchema,
+  avatar: z.enum(AVATARS, "Pick a character."),
 });
 
 export const signInSchema = z.object({ participantId: z.uuid("Pick your name."), pin: pinSchema });

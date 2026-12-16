@@ -35,6 +35,7 @@ export async function joinCircle(code: string, _: ActionResult, form: FormData):
     p_code: code,
     p_name: parsed.data.name,
     p_pin: parsed.data.pin,
+    p_avatar: parsed.data.avatar,
     p_token_hash: tokenHash,
   });
   if (error?.message === "name_taken") return { ok: false, fields: { name: fromDatabase(error).message } };

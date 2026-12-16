@@ -25,10 +25,14 @@ describe("eventSchema", () => {
 
 describe("joinSchema", () => {
   it.each(["12345", "1234567", "12345a", "", null])("refuses the PIN %j", (pin) => {
-    expect(joinSchema.safeParse({ name: "Mia", pin }).success).toBe(false);
+    expect(joinSchema.safeParse({ name: "Mia", pin, avatar: "elf" }).success).toBe(false);
   });
   it("accepts six digits, including leading zeros", () => {
-    expect(joinSchema.parse({ name: " Mia ", pin: "001234" })).toEqual({ name: "Mia", pin: "001234" });
+    const person = { name: "Mia", pin: "001234", avatar: "mrs-claus" };
+    expect(joinSchema.parse({ ...person, name: " Mia " })).toEqual(person);
+  });
+  it.each(["grinch", "", null])("refuses the character %j", (avatar) => {
+    expect(joinSchema.safeParse({ name: "Mia", pin: "001234", avatar }).success).toBe(false);
   });
 });
 

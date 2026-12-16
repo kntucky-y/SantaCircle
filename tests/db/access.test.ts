@@ -15,7 +15,7 @@ async function newEvent(owner: Organizer) {
 }
 
 async function join(name: string, pin = "123456", code = event.join_code) {
-  return server.rpc("join_event", { p_code: code, p_name: name, p_pin: pin, p_token_hash: newToken() });
+  return server.rpc("join_event", { p_code: code, p_name: name, p_pin: pin, p_avatar: "elf", p_token_hash: newToken() });
 }
 
 async function joinAll(...names: string[]): Promise<string[]> {

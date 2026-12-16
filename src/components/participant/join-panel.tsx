@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useFormAction } from "@/components/ui/use-form-action";
+import { AvatarPicker } from "./avatar-picker";
+import { AVATARS, type Avatar } from "@/lib/avatars";
 import type { ListedPerson } from "@/server/participant";
 
 const pinProps = {
@@ -17,7 +19,7 @@ const pinProps = {
   className: "tracking-[0.25em] placeholder:tracking-normal",
 } as const;
 
-function JoinForm({ code }: { code: string }) {
+function JoinForm({ code, suggested }: { code: string; suggested: Avatar }) {
   const { result, submit, busy, typedValue } = useFormAction(joinCircle.bind(null, code));
 
   return (
@@ -31,6 +33,7 @@ function JoinForm({ code }: { code: string }) {
         defaultValue={typedValue("name")}
         error={result.fields?.name}
       />
+      <AvatarPicker initial={suggested} />
       <TextField
         {...pinProps}
         label="Choose a PIN"
@@ -95,7 +98,7 @@ export function JoinPanel({ code, people, canJoin }: { code: string; people: Lis
           <h2 id="join-title" className="text-2xl font-semibold">
             Take your seat
           </h2>
-          <JoinForm code={code} />
+          <JoinForm code={code} suggested={AVATARS[people.length % AVATARS.length]!} />
         </section>
       )}
       {people.length > 0 && (

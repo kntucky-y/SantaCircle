@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { toAvatar, type Avatar } from "@/lib/avatars";
 import { createServiceClient } from "@/lib/supabase/service";
 
 const COOKIE = "santacircle_person";
@@ -14,7 +15,7 @@ const hash = (token: string) => createHash("sha256").update(token).digest("hex")
 const looksLikeCode = (code: string) => /^[0-9a-f]{20}$/.test(code);
 
 export type Wish = { id: string; name: string; note: string | null; url: string | null };
-export type ListedPerson = { id: string; name: string; needsPin: boolean };
+export type ListedPerson = { id: string; name: string; avatar: Avatar; needsPin: boolean };
 
 export function newSessionToken(): { token: string; tokenHash: string } {
   const token = randomBytes(32).toString("base64url");
@@ -46,7 +47,7 @@ export const getCircle = cache(async (code: string) => {
   const { data, error } = await createServiceClient()
     .from("events")
     .select(
-      "id, name, note, exchange_date, budget_amount, currency, status, draw_count, participants!participants_event_id_fkey(id, name, pin_hash)",
+      "id, name, note, exchange_date, budget_amount, currency, status, draw_count, participants!participants_event_id_fkey(id, name, avatar, pin_hash)",
     )
     .eq("join_code", code)
     .order("joined_at", { referencedTable: "participants" })
@@ -56,7 +57,7 @@ export const getCircle = cache(async (code: string) => {
 
   const { participants, ...event } = data;
   const people = participants.map(
-    ({ id, name, pin_hash }): ListedPerson => ({ id, name, needsPin: pin_hash === null }),
+    ({ id, name, avatar, pin_hash }): ListedPerson => ({ id, name, avatar: toAvatar(avatar), needsPin: pin_hash === null }),
   );
   return { event, people };
 });

@@ -105,14 +105,14 @@ isOneToOne: false
                   ]
                 },"participants": {
                   Row: {
-                    "event_id": string,"failed_pins": number,"id": string,"joined_at": string,"locked_until": string | null,"name": string,"name_key": string,"pin_hash": string | null,"pin_reset_at": string | null
+                    "avatar": string,"event_id": string,"failed_pins": number,"id": string,"joined_at": string,"locked_until": string | null,"name": string,"name_key": string,"pin_hash": string | null,"pin_reset_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "event_id": string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name": string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
+                    "avatar"?: string,"event_id": string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name": string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
                   }
                   Update: {
-                    "event_id"?: string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name"?: string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
+                    "avatar"?: string,"event_id"?: string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name"?: string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -168,14 +168,14 @@ isOneToOne: false
                            },
 "event_people":
 { Args: { "p_event_id": string }; Returns: {
-              "has_pin": boolean,"has_wishlist": boolean,"id": string,"joined_at": string,"name": string
+              "avatar": string,"has_pin": boolean,"has_wishlist": boolean,"id": string,"joined_at": string,"name": string
             }[]
                            },
 "hit_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
 "join_event":
-{ Args: { "p_code": string,"p_name": string,"p_pin": string,"p_token_hash": string }; Returns: string
+{ Args: { "p_avatar": string,"p_code": string,"p_name": string,"p_pin": string,"p_token_hash": string }; Returns: string
                            },
 "reset_pin":
 { Args: { "p_participant_id": string }; Returns: undefined

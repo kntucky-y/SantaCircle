@@ -39,6 +39,7 @@ export async function createCircle(page: Page, name: string): Promise<string> {
 export async function joinCircle(page: Page, link: string, name: string, pin: string): Promise<void> {
   await page.goto(link);
   await page.getByLabel("Your name", { exact: true }).fill(name);
+  await page.getByRole("radio", { name: "Penguin" }).check({ force: true });
   await page.getByLabel("Choose a PIN").fill(pin);
   await page.getByRole("button", { name: "Join the circle" }).click();
   await expect(page.getByRole("heading", { name: `You're in, ${name}` })).toBeVisible();
