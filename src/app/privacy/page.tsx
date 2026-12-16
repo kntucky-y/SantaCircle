@@ -11,6 +11,10 @@ export default function PrivacyPage() {
         <p>If you join: the name you type, the character you pick, your wishlist, and a scrambled copy of your PIN that can&apos;t be read back.</p>
         <p>We don&apos;t use advertising or analytics.</p>
       </Part>
+      <Part title="What we use it for">
+        <p>Your Google details are used only to sign you in and to know which circles are yours. We never sell them, post for you or read anything else in your Google account.</p>
+        <p>Everything else is used only to run your gift exchange.</p>
+      </Part>
       <Part title="Who can see it">
         <p>Anyone with a circle&apos;s link can see the names of people in it, so only share the link with your group.</p>
         <p>Your match is shown only to you. Your wishlist is shown only to you and the person who drew you.</p>
