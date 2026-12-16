@@ -3,6 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { idSchema } from "@/lib/validation";
+import { fingerprint } from "./fingerprint";
 import { requireOrganizer } from "./organizer";
 
 /** One event as its organizer sees it. Anyone else gets the not-found page. */
@@ -25,3 +26,10 @@ export const loadEvent = cache(async (rawId: string) => {
   if (!event.data) notFound();
   return { event: event.data, people: people.data ?? [], rules: rules.data ?? [] };
 });
+
+type LoadedEvent = Awaited<ReturnType<typeof loadEvent>>;
+
+/** Changes whenever the organizer's page would. Rules come back in no set order, so they're sorted. */
+export function eventVersion({ event, people, rules }: LoadedEvent): string {
+  return fingerprint([event, people, rules.map(({ a_id, b_id }) => `${a_id} ${b_id}`).sort()]);
+}

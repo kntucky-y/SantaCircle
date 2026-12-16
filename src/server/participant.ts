@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { toAvatar, type Avatar } from "@/lib/avatars";
 import { createServiceClient } from "@/lib/supabase/service";
+import { fingerprint } from "./fingerprint";
 
 const COOKIE = "santacircle_person";
 const SIXTY_DAYS = 60 * 60 * 24 * 60;
@@ -89,6 +90,14 @@ export const getPerson = cache(async (code: string) => {
   const { events: event, ...person } = data.participants;
   return { ...person, eventStatus: event.status };
 });
+
+type Circle = NonNullable<Awaited<ReturnType<typeof getCircle>>>;
+type Person = Awaited<ReturnType<typeof getPerson>>;
+
+/** Changes whenever the group link page would. Built only from what that page already shows. */
+export function circleVersion(circle: Circle, visitor: Person): string {
+  return fingerprint([circle, visitor?.id ?? null]);
+}
 
 export async function getWishlist(participantId: string): Promise<Wish[]> {
   const { data, error } = await createServiceClient()
