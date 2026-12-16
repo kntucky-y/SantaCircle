@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "SantaCircle", template: "%s | SantaCircle" },
   description: "Run a Secret Santa from your group chat. Share one link, draw names, and keep it secret.",
+  openGraph: { type: "website", siteName: "SantaCircle" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
