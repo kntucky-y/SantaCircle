@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Gabarito } from "next/font/google";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion-provider";
+import { SiteFooter } from "@/components/site-footer";
 import { siteUrl } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="flex min-h-dvh flex-col font-sans text-base leading-relaxed antialiased">
         <MotionProvider>{children}</MotionProvider>
+        <SiteFooter />
       </body>
     </html>
   );

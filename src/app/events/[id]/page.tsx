@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { cache, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cancelEvent, deleteEvent, updateEvent } from "@/actions/events";
 import { DrawPanel } from "@/components/events/draw-panel";
 import { EventFacts } from "@/components/events/event-facts";
@@ -15,28 +14,7 @@ import { toAvatar } from "@/lib/avatars";
 import { formatNames } from "@/lib/format";
 import { findBlockedGroup } from "@/lib/matching/explain";
 import { siteUrl } from "@/lib/site";
-import { idSchema } from "@/lib/validation";
-import { requireOrganizer } from "@/server/organizer";
-
-const loadEvent = cache(async (rawId: string) => {
-  const { supabase } = await requireOrganizer();
-  const id = idSchema.safeParse(rawId);
-  if (!id.success) notFound();
-
-  const [event, people, rules] = await Promise.all([
-    supabase
-      .from("events")
-      .select("id, name, note, exchange_date, budget_amount, currency, join_code, status")
-      .eq("id", id.data)
-      .maybeSingle(),
-    supabase.rpc("event_people", { p_event_id: id.data }),
-    supabase.from("exclusions").select("a_id, b_id").eq("event_id", id.data),
-  ]);
-  const error = event.error ?? people.error ?? rules.error;
-  if (error) throw new Error("Could not load the event", { cause: error });
-  if (!event.data) notFound();
-  return { event: event.data, people: people.data ?? [], rules: rules.data ?? [] };
-});
+import { eventVersion, loadEvent } from "@/server/event";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { event } = await loadEvent((await params).id);
@@ -73,7 +51,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
 
   return (
     <>
-      {open && <LiveRefresh />}
+      {event.status !== "cancelled" && (
+        <LiveRefresh href={`/events/${event.id}/version`} version={eventVersion({ event, people, rules })} />
+      )}
       <Link href="/events" className="link-slide inline-block text-muted hover:text-ink">
         Your circles
       </Link>

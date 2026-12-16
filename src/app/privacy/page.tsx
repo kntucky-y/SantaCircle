@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/site-footer";
 import { LightString } from "@/components/art/light-string";
 import { Village } from "@/components/art/village";
 import { SiteHeader } from "@/components/site-header";
@@ -47,7 +46,6 @@ export default function PrivacyPage() {
         </Part>
       </main>
       <Village />
-      <SiteFooter />
     </>
   );
 }

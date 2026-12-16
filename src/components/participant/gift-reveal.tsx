@@ -42,7 +42,7 @@ export function GiftReveal({ code, name }: { code: string; name: string }) {
   }
 
   return (
-    <section aria-label="Your match" className="grid grid-cols-1 gap-8">
+    <section aria-label="Your match" className="rise grid grid-cols-1 gap-8">
       <div className="relative grid justify-items-center overflow-hidden rounded-tag bg-accent-soft px-4 pt-8 pb-6">
         <m.div
           className="grid min-h-36 content-start text-center"

@@ -15,7 +15,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { formatMoment } from "@/lib/format";
-import { getCircle, getPerson, getWishlist } from "@/server/participant";
+import { circleVersion, getCircle, getPerson, getWishlist } from "@/server/participant";
 
 export async function generateMetadata({ params }: PageProps<"/c/[code]">): Promise<Metadata> {
   const circle = await getCircle((await params).code);
@@ -35,13 +35,19 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
   const { event, people } = circle;
   const person = event.status === "cancelled" ? null : visitor;
   const wishes = person ? await getWishlist(person.id) : [];
-  const open = event.status === "open";
   const drawn = event.status === "drawn";
+  const news = drawn
+    ? `Names are drawn.${person ? " Your gift is ready to open." : ""}`
+    : event.status === "cancelled"
+      ? "The organizer cancelled this circle."
+      : event.draw_count > 0
+        ? "The organizer undid the draw."
+        : undefined;
   const seats = people.map(({ id, name, avatar }) => ({ id, name, avatar }));
 
   return (
     <>
-      {open && <LiveRefresh everySeconds={15} />}
+      <LiveRefresh href={`/c/${code}/version`} version={circleVersion(circle, visitor)} news={news} />
       <SiteHeader>
         {person && (
           <form action={leaveDevice.bind(null, code)}>
@@ -75,7 +81,8 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
               {drawn ? (
                 <>
                   {event.draw_count > 1 && <Notice>Names were drawn again, so you may have a new person.</Notice>}
-                  <GiftReveal code={code} name={person.name} />
+                  {/* A new draw starts with a wrapped gift, even if the old one was open. */}
+                  <GiftReveal key={event.draw_count} code={code} name={person.name} />
                 </>
               ) : (
                 <div className="grid grid-cols-1 gap-10 text-center">
@@ -86,8 +93,8 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                     <h2 className="text-2xl font-semibold wrap-anywhere">You&apos;re in, {person.name}</h2>
                     <p className="text-muted">
                       {event.draw_count > 0
-                        ? "The last draw was undone, so forget that name. Come back once names are drawn again."
-                        : "Come back to this same link once names are drawn. Tap your name and enter your PIN."}
+                        ? "The last draw was undone, so forget that name. Your new gift shows up here once names are drawn again."
+                        : "Your gift shows up here as soon as names are drawn. You can also close this and come back to the same link with your PIN."}
                     </p>
                   </div>
                 </div>
