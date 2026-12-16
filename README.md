@@ -4,6 +4,7 @@
 
 <br />
 
+<a href="https://santacircle.vercel.app"><img alt="Live site" src="https://img.shields.io/badge/live-santacircle.vercel.app-ebd5a3?style=flat-square&labelColor=264a3d&logo=vercel&logoColor=white" /></a>
 <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-ffffff?style=flat-square&labelColor=264a3d&logo=nextdotjs&logoColor=white" />
 <img alt="React 19" src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&labelColor=264a3d&logo=react&logoColor=white" />
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&labelColor=264a3d&logo=typescript&logoColor=white" />
