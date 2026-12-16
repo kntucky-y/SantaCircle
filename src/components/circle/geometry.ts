@@ -9,7 +9,7 @@ export const MAX_LABELS = 10;
 
 export function seatSize(count: number): number {
   if (count <= 6) return 19;
-  if (count <= 8) return 17;
+  if (count <= 9) return 17;
   if (count <= 14) return 14;
   return 10;
 }

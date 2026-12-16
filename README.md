@@ -33,7 +33,7 @@ Only the organizer needs an account, and even they **can't see who drew whom** i
 
 | For the organizer | For everyone else | All around |
 | --- | --- | --- |
-| Sign in with Google, name the circle, set a date and budget | Join from one link with a name, a character and a 6-digit PIN | Eight hand-drawn characters, from Santa to a parol |
+| Sign in with Google, name the circle, set a date and budget | Join from one link with a name, a character and a 6-digit PIN | Nine hand-drawn characters, from Santa to a parol |
 | Watch the circle fill up as people join | Come back on any phone with the same PIN | Light and dark themes. Tap the string of lights to switch |
 | Keep couples or housemates from drawing each other | Add a wishlist with notes and links, and change it any time | Present boxes to unwrap, a sleigh that drops gifts, and a Santa who hides in chimneys |
 | Draw names in one tap, or undo it when someone drops out | Unwrap your person along with their wishlist | Still versions of every animation for reduced motion |
