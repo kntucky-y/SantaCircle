@@ -14,7 +14,7 @@ import { toAvatar } from "@/lib/avatars";
 import { formatNames } from "@/lib/format";
 import { findBlockedGroup } from "@/lib/matching/explain";
 import { siteUrl } from "@/lib/site";
-import { loadEvent } from "@/server/event";
+import { eventVersion, loadEvent } from "@/server/event";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { event } = await loadEvent((await params).id);
@@ -51,7 +51,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
 
   return (
     <>
-      {open && <LiveRefresh />}
+      {event.status !== "cancelled" && (
+        <LiveRefresh href={`/events/${event.id}/version`} version={eventVersion({ event, people, rules })} />
+      )}
       <Link href="/events" className="link-slide inline-block text-muted hover:text-ink">
         Your circles
       </Link>
