@@ -2,7 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { drawNames, undoDraw } from "@/actions/events";
+import { GiftBox } from "@/components/art/gift-box";
 import { Circle, type Seat } from "@/components/circle/circle";
+import { LockedGift } from "@/components/circle/locked-gift";
+import { PeopleCount } from "@/components/circle/people-count";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Notice } from "@/components/ui/notice";
@@ -33,10 +36,15 @@ export function DrawPanel({ eventId, status, people, problem }: Props) {
   }
 
   return (
-    <section aria-label="Draw" className="grid gap-6 text-center">
+    <section aria-label="Draw" className="grid grid-cols-1 gap-10 text-center">
       <Circle seats={people} state={drawing ? "drawing" : status === "drawn" ? "tied" : "gather"}>
-        <p className="text-3xl font-semibold leading-tight">{people.length}</p>
-        <p className="text-sm text-muted">{people.length === 1 ? "person in" : "people in"}</p>
+        {drawing ? (
+          <GiftBox open={false} shaking className="w-3/5" />
+        ) : status === "drawn" ? (
+          <LockedGift reply="No peeking" />
+        ) : (
+          <PeopleCount count={people.length} />
+        )}
       </Circle>
 
       {status === "cancelled" && <Notice>This circle is cancelled. Everyone with the link can see that.</Notice>}
