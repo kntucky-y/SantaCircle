@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useFormAction } from "@/components/ui/use-form-action";
+import { formatMoment } from "@/lib/format";
 import { AvatarPicker } from "./avatar-picker";
 import { AVATARS, type Avatar } from "@/lib/avatars";
 import type { ListedPerson } from "@/server/participant";
@@ -55,6 +56,13 @@ function PinForm({ code, person, onBack }: { code: string; person: ListedPerson;
   return (
     <form action={submit} noValidate className="grid gap-6">
       <input type="hidden" name="participantId" value={person.id} />
+      {/* Shown before signing in: if someone else claimed this name after a reset, its owner can't get any further. */}
+      {person.pinResetAt && !person.needsPin && (
+        <Notice>
+          This PIN was reset on {formatMoment(person.pinResetAt)}, and a new one was chosen. If that wasn&apos;t you, someone may have seen
+          your match. Tell your group.
+        </Notice>
+      )}
       <TextField
         {...pinProps}
         type={person.needsPin ? "text" : "password"}

@@ -15,7 +15,7 @@ const hash = (token: string) => createHash("sha256").update(token).digest("hex")
 const looksLikeCode = (code: string) => /^[0-9a-f]{20}$/.test(code);
 
 export type Wish = { id: string; name: string; note: string | null; url: string | null };
-export type ListedPerson = { id: string; name: string; avatar: Avatar; needsPin: boolean };
+export type ListedPerson = { id: string; name: string; avatar: Avatar; needsPin: boolean; pinResetAt: string | null };
 
 export function newSessionToken(): { token: string; tokenHash: string } {
   const token = randomBytes(32).toString("base64url");
@@ -47,7 +47,7 @@ export const getCircle = cache(async (code: string) => {
   const { data, error } = await createServiceClient()
     .from("events")
     .select(
-      "id, name, note, exchange_date, budget_amount, currency, status, draw_count, participants!participants_event_id_fkey(id, name, avatar, pin_hash)",
+      "id, name, note, exchange_date, budget_amount, currency, status, draw_count, participants!participants_event_id_fkey(id, name, avatar, pin_hash, pin_reset_at)",
     )
     .eq("join_code", code)
     .order("joined_at", { referencedTable: "participants" })
@@ -57,7 +57,13 @@ export const getCircle = cache(async (code: string) => {
 
   const { participants, ...event } = data;
   const people = participants.map(
-    ({ id, name, avatar, pin_hash }): ListedPerson => ({ id, name, avatar: toAvatar(avatar), needsPin: pin_hash === null }),
+    ({ id, name, avatar, pin_hash, pin_reset_at }): ListedPerson => ({
+      id,
+      name,
+      avatar: toAvatar(avatar),
+      needsPin: pin_hash === null,
+      pinResetAt: pin_reset_at,
+    }),
   );
   return { event, people };
 });
