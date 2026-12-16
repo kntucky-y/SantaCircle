@@ -1,9 +1,9 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useStill } from "@/lib/use-still";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -50,7 +50,7 @@ type Props = {
 };
 
 export function GiftBox({ open, wrap = "berry", shaking = false, children, confetti = false, className }: Props) {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const { box, side, ribbon, ribbonDark } = WRAPS[wrap];
   const timing = still ? { duration: 0 } : { duration: 0.8, ease: EASE };
 

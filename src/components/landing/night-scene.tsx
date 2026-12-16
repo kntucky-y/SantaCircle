@@ -1,6 +1,6 @@
 "use client";
 
-import { useInView, useReducedMotion } from "motion/react";
+import { useInView } from "motion/react";
 import * as m from "motion/react-m";
 import { useRef, useState } from "react";
 import { AmbientToggle } from "@/components/art/ambient-toggle";
@@ -11,6 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/format";
 import { useAmbient } from "@/lib/use-ambient";
+import { useStill } from "@/lib/use-still";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,7 +28,7 @@ const FLAKES = Array.from({ length: 28 }, (_, i) => ({
 
 /** The closing scene. Tap the sleigh and Santa flies on and drops a present. */
 export function NightScene() {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const scene = useRef<HTMLElement>(null);
   const visible = useInView(scene);
   const playing = useAmbient() && visible;

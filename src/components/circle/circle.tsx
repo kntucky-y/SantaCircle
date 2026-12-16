@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useState, type ReactNode } from "react";
 import { CharacterFace } from "@/components/art/characters";
 import { GiftIcon } from "@/components/art/gift-box";
 import type { Avatar } from "@/lib/avatars";
 import { cn } from "@/lib/cn";
+import { useStill } from "@/lib/use-still";
 import { MAX_LABELS, MAX_SEATS, seatPosition, seatSize, threadPath } from "./geometry";
 
 export type Seat = { id: string; name: string; avatar: Avatar };
@@ -35,7 +36,7 @@ function anyoneElse(index: number, count: number): number {
 }
 
 export function Circle({ seats, state, ambient = false, playful = false, seatLabel, onSeatTap, children, className = "max-w-sm" }: Props) {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const [pattern, setPattern] = useState(0);
   const [hops, setHops] = useState<Record<string, number>>({});
   const [toss, setToss] = useState<Toss>();

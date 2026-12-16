@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";
 import { CharacterFace } from "@/components/art/characters";
 import { GiftBox } from "@/components/art/gift-box";
 import { RevealTag } from "@/components/art/reveal-tag";
 import { UpturnedHat } from "@/components/art/santa-hat";
+import { useStill } from "@/lib/use-still";
 import { pickAnother, useFriends } from "./friends";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -14,7 +15,7 @@ const hint = "rounded-chip bg-surface px-3 py-1 text-sm font-medium text-ink";
 
 /** A group chat where every tap on the link brings in another friend. */
 export function ChatScene() {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const friends = useFriends();
   const [joined, setJoined] = useState(2);
   const full = joined === friends.length;
@@ -57,7 +58,7 @@ export function ChatScene() {
 
 /** Names on paper slips, pulled out of Santa's hat one at a time. */
 export function HatScene() {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const friends = useFriends();
   const [slip, setSlip] = useState({ index: 1, pull: 0 });
   const friend = friends[slip.index]!;
@@ -88,7 +89,7 @@ export function HatScene() {
 
 /** The moment everyone waits for, with one of the friends inside. */
 export function GiftScene() {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const [open, setOpen] = useState(false);
   const match = useFriends()[6]!;
 
