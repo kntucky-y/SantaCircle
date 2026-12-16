@@ -16,7 +16,12 @@ type Props = {
 
 export function Rules({ eventId, people, rules, locked }: Props) {
   const [result, submit, busy] = useActionState(addRule.bind(null, eventId), { ok: true });
-  const nameOf = (id: string) => people.find((person) => person.id === id)?.name ?? "Someone";
+  // Pairs are stored in ID order, which means nothing to a reader, so names follow the people list.
+  const pairOf = (rule: Props["rules"][number]) =>
+    people
+      .filter(({ id }) => id === rule.a_id || id === rule.b_id)
+      .map(({ name }) => name)
+      .join(" and ");
 
   return (
     <div className="grid gap-4">
@@ -24,17 +29,15 @@ export function Rules({ eventId, people, rules, locked }: Props) {
         <ul className="divide-y divide-line">
           {rules.map((rule) => (
             <li key={`${rule.a_id}${rule.b_id}`} className="flex items-center justify-between gap-4 py-2">
-              <span className="min-w-0 wrap-anywhere">
-                {nameOf(rule.a_id)} and {nameOf(rule.b_id)}
-              </span>
+              <span className="min-w-0 wrap-anywhere">{pairOf(rule)}</span>
               {!locked && (
                 <ConfirmButton
                   label="Remove"
-                  accessibleLabel={`Remove the rule for ${nameOf(rule.a_id)} and ${nameOf(rule.b_id)}`}
+                  accessibleLabel={`Remove the rule for ${pairOf(rule)}`}
                   variant="plain"
                   className="-mr-2 px-2 text-sm"
                   title="Remove this rule?"
-                  body={`${nameOf(rule.a_id)} and ${nameOf(rule.b_id)} will be able to draw each other.`}
+                  body={`${pairOf(rule)} will be able to draw each other.`}
                   confirmLabel="Remove rule"
                   action={removeRule.bind(null, eventId, rule.a_id, rule.b_id)}
                 />
