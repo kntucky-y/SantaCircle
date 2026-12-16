@@ -1,0 +1,33 @@
+import type { Metadata, Viewport } from "next";
+import { Gabarito } from "next/font/google";
+import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/site";
+import { themeScript } from "@/lib/theme";
+import "./globals.css";
+
+const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-gabarito" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: "SantaCircle", template: "%s | SantaCircle" },
+  description: "Run a Secret Santa from your group chat. Share one link, draw names, and keep it secret.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f6f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#141716" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    // The theme script sets the class before React hydrates, so the attribute is allowed to differ.
+    <html lang="en" className={gabarito.variable} suppressHydrationWarning>
+      <head>
+        <script>{themeScript}</script>
+      </head>
+      <body className="min-h-dvh font-sans text-base leading-relaxed antialiased">{children}</body>
+    </html>
+  );
+}
