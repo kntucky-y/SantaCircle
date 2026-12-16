@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AVATARS } from "@/lib/avatars";
 import { clients, createOrganizer, newToken, type Client } from "../local-stack";
 
 const { server, visitor } = clients();
@@ -14,8 +15,8 @@ async function newEvent(owner: Organizer) {
   return data;
 }
 
-async function join(name: string, pin = "123456", code = event.join_code) {
-  return server.rpc("join_event", { p_code: code, p_name: name, p_pin: pin, p_avatar: "elf", p_token_hash: newToken() });
+async function join(name: string, pin = "123456", code = event.join_code, avatar = "elf") {
+  return server.rpc("join_event", { p_code: code, p_name: name, p_pin: pin, p_avatar: avatar, p_token_hash: newToken() });
 }
 
 async function joinAll(...names: string[]): Promise<string[]> {
@@ -171,6 +172,11 @@ describe("joining and PINs", () => {
   it("treats names as the same regardless of case and spacing", async () => {
     await joinAll("Mia");
     expect((await join("  mIA ")).error?.message).toBe("name_taken");
+  });
+
+  it("accepts every character people can pick and no others", async () => {
+    for (const avatar of AVATARS) expect((await join(`Friend ${avatar}`, undefined, undefined, avatar)).error).toBeNull();
+    expect((await join("Grinch", undefined, undefined, "grinch")).error?.code).toBe("23514");
   });
 
   it("rejects bad PINs and unknown links", async () => {
