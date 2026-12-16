@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextArea, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { useFormAction } from "@/components/ui/use-form-action";
 import type { ActionResult } from "@/lib/action-result";
 import { CURRENCIES } from "@/lib/currencies";
 
@@ -15,8 +15,6 @@ type Details = {
   currency: string;
 };
 
-type FormState = { result: ActionResult; typed: FormData | null };
-
 type Props = {
   action: (previous: ActionResult, form: FormData) => Promise<ActionResult>;
   submitLabel: string;
@@ -24,12 +22,9 @@ type Props = {
 };
 
 export function EventForm({ action, submitLabel, initial }: Props) {
-  // Keeps what was typed when the server sends the form back with a problem.
-  const [{ result, typed }, submit, busy] = useActionState<FormState, FormData>(
-    async (previous, form) => ({ result: await action(previous.result, form), typed: form }),
-    { result: { ok: true }, typed: null },
-  );
-  const value = (field: keyof Details) => String(typed?.get(field) ?? initial?.[field] ?? "");
+  const { result, submit, busy, typedValue } = useFormAction(action);
+  const value = (field: keyof Details) => typedValue(field) ?? String(initial?.[field] ?? "");
+  const currency = value("currency") || "PHP";
 
   return (
     <form action={submit} noValidate className="grid gap-6">
@@ -60,9 +55,10 @@ export function EventForm({ action, submitLabel, initial }: Props) {
           defaultValue={value("budget_amount")}
           error={result.fields?.budget_amount}
         />
-        <SelectField label="Currency" name="currency" defaultValue={value("currency") || "PHP"} error={result.fields?.currency}>
-          {CURRENCIES.map((currency) => (
-            <option key={currency}>{currency}</option>
+        {/* The key makes the select pick up its new default after React resets the form. */}
+        <SelectField key={currency} label="Currency" name="currency" defaultValue={currency} error={result.fields?.currency}>
+          {CURRENCIES.map((code) => (
+            <option key={code}>{code}</option>
           ))}
         </SelectField>
       </div>
