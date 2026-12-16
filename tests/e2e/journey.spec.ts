@@ -88,12 +88,14 @@ test("people come back with a PIN and late arrivals can't join", async ({ browse
   await other.getByRole("button", { name: "Continue" }).click();
   await expect(other.getByRole("button", { name: "Open your gift" })).toBeVisible();
 
-  await test.step("undoing the draw takes matches away", async () => {
+  await test.step("undoing the draw takes matches away, even from a page that hasn't caught up", async () => {
+    await other.route("**/version", (route) => route.abort());
     await organizer.getByRole("button", { name: "Undo the draw" }).click();
     await organizer.getByRole("dialog").getByRole("button", { name: "Undo the draw" }).click();
     await expect(organizer.getByRole("button", { name: "Draw names" })).toBeVisible();
     await other.getByRole("button", { name: "Open your gift" }).click();
     await expect(other.getByText("The draw was undone.")).toBeVisible();
+    await other.unroute("**/version");
   });
 
   await test.step("someone else claiming a reset name can't hide it from the owner", async () => {
@@ -115,6 +117,47 @@ test("people come back with a PIN and late arrivals can't join", async ({ browse
   });
 });
 
+test("everyone's page follows along without reloading", async ({ browser, baseURL }) => {
+  const soon = { timeout: 8_000 };
+  const organizer = await (await organizerContext(browser, baseURL!)).newPage();
+  const link = await createCircle(organizer, "Live party");
+  const [mia, leo, kai, visitor] = await Promise.all(
+    Array.from({ length: 4 }, async () => (await browser.newContext(phone)).newPage()),
+  ) as [Page, Page, Page, Page];
+  await visitor.goto(link);
+  await joinCircle(mia, link, "Mia", PIN);
+  await joinCircle(leo, link, "Leo", PIN);
+  await joinCircle(kai, link, "Kai", PIN);
+
+  await test.step("new people take their seats", async () => {
+    await expect(visitor.getByRole("button", { name: "I'm Kai" })).toBeVisible(soon);
+    await expect(mia.getByText("3", { exact: true })).toBeVisible(soon);
+    await expect(organizer.getByRole("button", { name: "Reset PIN for Kai" })).toBeVisible(soon);
+  });
+
+  await test.step("the draw turns waiting into a gift and keeps a half-typed wish", async () => {
+    await mia.getByLabel("What would you like?").fill("Half a wi");
+    await drawNames(organizer);
+    for (const page of [mia, leo, kai]) await expect(page.getByRole("button", { name: "Open your gift" })).toBeVisible(soon);
+    await expect(mia.getByLabel("What would you like?")).toHaveValue("Half a wi");
+    await expect(visitor.getByText("Names are drawn. Tap yourself to open your gift.")).toBeVisible(soon);
+  });
+
+  await test.step("a wishlist added after the draw reaches the organizer", async () => {
+    await mia.getByRole("button", { name: "Add to my wishlist" }).click();
+    await expect(organizer.getByText("Wishlist added")).toHaveCount(1, soon);
+  });
+
+  await test.step("undoing the draw takes an open gift away", async () => {
+    await leo.getByRole("button", { name: "Open your gift" }).click();
+    await expect(leo.getByRole("button", { name: "Wrap it up again" })).toBeVisible();
+    await organizer.getByRole("button", { name: "Undo the draw" }).click();
+    await organizer.getByRole("dialog").getByRole("button", { name: "Undo the draw" }).click();
+    await expect(leo.getByText("The last draw was undone")).toBeVisible(soon);
+    await expect(leo.getByText("You're giving to")).toHaveCount(0);
+  });
+});
+
 test("strangers and other organizers are kept out", async ({ browser, baseURL, page }) => {
   const ana = await (await organizerContext(browser, baseURL!)).newPage();
   await createCircle(ana, "Private circle");
@@ -123,9 +166,11 @@ test("strangers and other organizers are kept out", async ({ browser, baseURL, p
   const ben = await (await organizerContext(browser, baseURL!)).newPage();
   await ben.goto(eventUrl);
   await expect(ben.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
+  expect((await ben.request.get(`${eventUrl}/version`)).status()).toBe(404);
 
   await page.goto(eventUrl);
   await expect(page).toHaveURL(/\/login$/);
+  expect((await page.request.get(`${eventUrl}/version`, { maxRedirects: 0 })).status()).toBe(307);
   await page.goto("/c/00000000000000000000");
   await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
 });
