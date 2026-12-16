@@ -11,6 +11,7 @@ import { Rules } from "@/components/events/rules";
 import { ShareLink } from "@/components/events/share-link";
 import { LiveRefresh } from "@/components/live-refresh";
 import { ConfirmButton } from "@/components/ui/confirm-button";
+import { toAvatar } from "@/lib/avatars";
 import { formatNames } from "@/lib/format";
 import { findBlockedGroup } from "@/lib/matching/explain";
 import { siteUrl } from "@/lib/site";
@@ -86,7 +87,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           <DrawPanel
             eventId={event.id}
             status={event.status}
-            people={people.map(({ id, name }) => ({ id, name }))}
+            people={people.map(({ id, name, avatar }) => ({ id, name, avatar: toAvatar(avatar) }))}
             problem={problem}
           />
         </div>

@@ -33,7 +33,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
   const wishes = person ? await getWishlist(person.id) : [];
   const open = event.status === "open";
   const drawn = event.status === "drawn";
-  const seats = people.map(({ id, name }) => ({ id, name }));
+  const seats = people.map(({ id, name, avatar }) => ({ id, name, avatar }));
 
   return (
     <>
