@@ -19,9 +19,14 @@ export function SiteFooter() {
             <span className="sr-only"> on GitHub (opens in a new tab)</span>
           </a>
         </p>
-        <Link href="/privacy" className="link-slide hover:text-ink">
-          Privacy
-        </Link>
+        <nav aria-label="Legal" className="flex gap-6">
+          <Link href="/privacy" className="link-slide hover:text-ink">
+            Privacy
+          </Link>
+          <Link href="/terms" className="link-slide hover:text-ink">
+            Terms
+          </Link>
+        </nav>
       </div>
     </footer>
   );
