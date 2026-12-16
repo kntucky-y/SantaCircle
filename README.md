@@ -128,7 +128,7 @@ organizer's side with a throwaway account.
 ## Project structure
 
 ```text
-src/app/                 pages: landing, login, circles, the group link, privacy
+src/app/                 pages: landing, login, circles, the group link, privacy, terms
 src/actions/             everything a form or button can ask the server to do
 src/server/              sessions, participant data and rate limits, never sent to the browser
 src/lib/matching/        the draw: generate, validate, and explain why rules can't work
