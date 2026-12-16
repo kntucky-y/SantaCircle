@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The theme script sets the class before React hydrates, so the attribute is allowed to differ.
-    <html lang="en" className={gabarito.variable} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={gabarito.variable} suppressHydrationWarning>
       <head>
         <script>{themeScript}</script>
       </head>
