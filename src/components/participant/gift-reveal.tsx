@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, useTransition } from "react";
 import { openGift, type Reveal } from "@/actions/participant";
@@ -8,6 +7,7 @@ import { GiftBox } from "@/components/art/gift-box";
 import { RevealTag } from "@/components/art/reveal-tag";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { useStill } from "@/lib/use-still";
 import { WishList } from "./wish-details";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -19,7 +19,7 @@ const CLOSE_MS = 400;
  * again, so someone looking over a shoulder or at the page source sees nothing.
  */
 export function GiftReveal({ code, name }: { code: string; name: string }) {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const [match, setMatch] = useState<Extract<Reveal, { ok: true }>>();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string>();

@@ -1,9 +1,10 @@
 "use client";
 
-import { useInView, useReducedMotion } from "motion/react";
+import { useInView } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useStill } from "@/lib/use-still";
 import { CharacterDrawing } from "./characters";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -70,7 +71,7 @@ const ROUTE = [0, 1, 0, 2, 1, 3] as const;
 
 /** Closes a page with a snowy street. Santa pops out of a chimney now and then, and again with each tap. */
 export function Village({ className }: { className?: string }) {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const street = useRef<HTMLButtonElement>(null);
   const seen = useInView(street, { amount: 0.6, once: true });
   const [visits, setVisits] = useState(0);

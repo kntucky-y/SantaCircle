@@ -1,8 +1,8 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useState } from "react";
+import { useStill } from "@/lib/use-still";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -22,7 +22,7 @@ function Arm({ side }: { side: "left" | "right" }) {
 
 /** Santa covering his eyes. Tap him and he peeks for a second, then thinks better of it. */
 export function ShySanta() {
-  const still = useReducedMotion() ?? false;
+  const still = useStill();
   const [peeking, setPeeking] = useState(false);
 
   useEffect(() => {
