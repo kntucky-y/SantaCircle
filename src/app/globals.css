@@ -20,6 +20,30 @@
   --danger: var(--ribbon);
   --danger-soft: var(--ribbon-soft);
   --shadow: 31 43 38;
+  --night: #264a3d;
+  --on-night: #fffdf8;
+
+  /* Illustration colors, shared by every drawing so they look like one set. */
+  --art-red: #c4606b;
+  --art-red-deep: #9a3d51;
+  --art-green: #5f947b;
+  --art-green-deep: #2f5d4c;
+  --art-gold: #e6c06f;
+  --art-gold-deep: #c79a48;
+  --art-snow: #fffdf8;
+  --art-snow-shade: #dbe5e1;
+  --art-skin: #f3cdb0;
+  --art-skin-deep: #d9a27e;
+  --art-tan: #d8a27c;
+  --art-tan-deep: #b97f5b;
+  --art-fur: #a87a5c;
+  --art-fur-light: #dcb898;
+  --art-fur-deep: #7d5740;
+  --art-cookie: #cf9a63;
+  --art-carrot: #e39a5f;
+  --art-cheek: #ea9f9c;
+  --art-slate: #44555c;
+  --art-ink: #2a332f;
 }
 
 .dark {
@@ -38,6 +62,14 @@
   --gold: #d6bf8c;
   --on-gold: #14201b;
   --shadow: 0 0 0;
+  --night: #1c352d;
+
+  --art-red: #bd6570;
+  --art-gold: #d9b76d;
+  --art-snow: #efece4;
+  --art-snow-shade: #c9d4cf;
+  --art-skin: #e9c2a5;
+  --art-slate: #5a6d75;
 }
 
 @theme inline {
@@ -55,6 +87,8 @@
   --color-ribbon-soft: var(--ribbon-soft);
   --color-gold: var(--gold);
   --color-on-gold: var(--on-gold);
+  --color-night: var(--night);
+  --color-on-night: var(--on-night);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 
@@ -81,6 +115,14 @@
     color: var(--text);
   }
 
+  /* Quick taps on the same thing shouldn't make a phone zoom in. */
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
   h1,
   h2,
   h3 {
@@ -101,6 +143,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
@@ -125,5 +168,87 @@
   &:hover::after,
   &:focus-visible::after {
     transform: scaleX(1);
+  }
+}
+
+/* Entrance for the first screen. Plain CSS, so it plays before any script has loaded. */
+@utility rise {
+  animation: rise 700ms var(--ease-soft) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Bulbs light up one after another when the theme turns dark, twinkle a little, then stay lit. */
+.halo {
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+
+  .dark & {
+    opacity: 0.45;
+  }
+}
+
+.glow {
+  opacity: 0.45;
+
+  .dark & {
+    animation: twinkle 1.6s ease-in-out 3;
+  }
+}
+
+.lights span:nth-child(odd) > .glow {
+  animation-delay: 0.5s;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 1;
+  }
+}
+
+.flake {
+  opacity: 0.75;
+  animation: fall linear infinite;
+}
+
+.bob {
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+.paused,
+.paused .flake {
+  animation-play-state: paused;
+}
+
+@keyframes fall {
+  to {
+    transform: translate3d(24px, 40rem, 0);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+}
+
+.hop {
+  animation: hop 600ms ease-out;
+}
+
+@keyframes hop {
+  30% {
+    transform: translateY(-12px) rotate(-5deg);
+  }
+  60% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-4px);
   }
 }
