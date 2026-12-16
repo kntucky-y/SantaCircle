@@ -51,7 +51,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
       </SiteHeader>
       <LightString />
       <main className="mx-auto grid w-full max-w-5xl gap-8 overflow-x-clip px-4 pt-4 pb-16 sm:px-6">
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <h1 className="text-3xl leading-tight font-semibold wrap-anywhere sm:text-4xl">{event.name}</h1>
           <EventFacts {...event} />
         </div>
@@ -65,8 +65,8 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
         ) : !person ? (
           <FrontDoor code={code} people={people} drawn={drawn} />
         ) : (
-          <div className="grid items-start gap-12 md:grid-cols-2">
-            <div className="grid gap-6">
+          <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6">
               {person.pin_reset_at && (
                 <Notice>
                   Your PIN was reset on {formatMoment(person.pin_reset_at)}. If you didn&apos;t ask for that, talk to your organizer.
@@ -78,7 +78,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                   <GiftReveal code={code} name={person.name} />
                 </>
               ) : (
-                <div className="grid gap-10 text-center">
+                <div className="grid grid-cols-1 gap-10 text-center">
                   <Circle seats={seats} state="gather">
                     <PeopleCount count={people.length} />
                   </Circle>

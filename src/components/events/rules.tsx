@@ -24,7 +24,7 @@ export function Rules({ eventId, people, rules, locked }: Props) {
       .join(" and ");
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {rules.length > 0 && (
         <ul className="divide-y divide-line">
           {rules.map((rule) => (
@@ -51,7 +51,7 @@ export function Rules({ eventId, people, rules, locked }: Props) {
       ) : people.length < 2 ? (
         <p className="text-muted">Once people join, you can stop couples or housemates from drawing each other.</p>
       ) : (
-        <form action={submit} className="grid gap-4">
+        <form action={submit} className="grid grid-cols-1 gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             {(["first", "second"] as const).map((field) => (
               <SelectField key={field} label={field === "first" ? "This person" : "and this person"} name={field} defaultValue="">

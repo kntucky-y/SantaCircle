@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/events/[id]">): P
 
 function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 border-t border-line pt-6">
+    <section className="grid grid-cols-1 gap-4 border-t border-line pt-6">
       <div>
         <h2 className="text-xl font-semibold">{title}</h2>
         {intro && <p className="text-muted">{intro}</p>}
@@ -82,7 +82,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         <EventFacts {...event} />
       </div>
 
-      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="lg:sticky lg:top-24">
           <DrawPanel
             eventId={event.id}
@@ -92,7 +92,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           />
         </div>
 
-        <div className="grid gap-8">
+        <div className="grid grid-cols-1 gap-8">
           {event.status !== "cancelled" && (
             <Section
               title="Group link"
