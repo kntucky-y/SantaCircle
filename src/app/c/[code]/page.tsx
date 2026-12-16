@@ -29,11 +29,11 @@ export async function generateMetadata({ params }: PageProps<"/c/[code]">): Prom
 
 export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
   const { code } = await params;
-  const circle = await getCircle(code);
+  const [circle, visitor] = await Promise.all([getCircle(code), getPerson(code)]);
   if (!circle) notFound();
 
   const { event, people } = circle;
-  const person = event.status === "cancelled" ? null : await getPerson(code);
+  const person = event.status === "cancelled" ? null : visitor;
   const wishes = person ? await getWishlist(person.id) : [];
   const open = event.status === "open";
   const drawn = event.status === "drawn";
