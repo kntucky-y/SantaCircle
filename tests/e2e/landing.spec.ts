@@ -14,3 +14,11 @@ test("Larrah keeps her name and seat while everyone else's are dealt again", asy
   }
   expect(orders.size).toBeGreaterThan(1);
 });
+
+test("the privacy notes and terms are one tap away and need no sign-in", async ({ page }) => {
+  for (const name of ["Privacy", "Terms"]) {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Legal" }).getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+});
