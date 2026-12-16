@@ -10,7 +10,7 @@ export function AvatarPicker({ initial }: { initial: Avatar }) {
   return (
     <fieldset>
       <legend className="font-medium">Pick your character</legend>
-      <div className="mt-2 grid grid-cols-4 gap-2">
+      <div className="mt-2 grid grid-cols-3 gap-2">
         {AVATARS.map((avatar) => (
           <label key={avatar} className="grid cursor-pointer grid-cols-1 justify-items-center gap-1 rounded-card py-1">
             <input
