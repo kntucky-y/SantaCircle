@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Gabarito } from "next/font/google";
 import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/motion-provider";
 import { siteUrl } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script>{themeScript}</script>
       </head>
-      <body className="min-h-dvh font-sans text-base leading-relaxed antialiased">{children}</body>
+      <body className="min-h-dvh font-sans text-base leading-relaxed antialiased">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }
