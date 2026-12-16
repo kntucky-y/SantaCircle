@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { done, failed, fromDatabase, invalid, type ActionResult } from "@/lib/action-result";
+import { toAvatar, type Avatar } from "@/lib/avatars";
 import { createServiceClient } from "@/lib/supabase/service";
 import { idSchema, joinSchema, signInSchema, wishSchema } from "@/lib/validation";
 import {
@@ -131,21 +132,22 @@ export async function removeWish(code: string, wishId: string): Promise<ActionRe
   return done;
 }
 
-export type Reveal = { ok: true; name: string; wishes: Wish[] } | { ok: false; message: string };
+export type Reveal = { ok: true; name: string; avatar: Avatar; wishes: Wish[] } | { ok: false; message: string };
 
-/** Sends one match to its owner, and only when they open the tag. */
-export async function openTag(code: string): Promise<Reveal> {
+/** Sends one match to its owner, and only when they open the present. */
+export async function openGift(code: string): Promise<Reveal> {
   const person = await getPerson(code);
   if (!person) return { ok: false, message: signedOut.message! };
 
   const { data, error } = await createServiceClient()
     .from("assignments")
-    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name)")
+    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, avatar)")
     .match({ event_id: person.event_id, giver_id: person.id })
     .maybeSingle();
   if (error) return { ok: false, message: fromDatabase(error).message! };
   if (!data || person.eventStatus !== "drawn") {
     return { ok: false, message: "The draw was undone. Wait for your organizer to draw again." };
   }
-  return { ok: true, name: data.recipient.name, wishes: await getWishlist(data.recipient.id) };
+  const { id, name, avatar } = data.recipient;
+  return { ok: true, name, avatar: toAvatar(avatar), wishes: await getWishlist(id) };
 }

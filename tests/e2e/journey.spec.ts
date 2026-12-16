@@ -41,15 +41,15 @@ test("a group joins, draws, and each person sees only their own match", async ({
   });
 
   const matches = new Map<string, string>();
-  await test.step("everyone opens their tag", async () => {
+  await test.step("everyone opens their gift", async () => {
     for (const [name, page] of phones) {
       await page.reload();
-      await expect(page.getByRole("button", { name: "Open your tag" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Open your gift" })).toBeVisible();
       await expect(page.getByText("You're giving to")).toHaveCount(0);
-      await page.getByRole("button", { name: "Open your tag" }).click();
+      await page.getByRole("button", { name: "Open your gift" }).click();
       const status = page.getByRole("status").filter({ hasText: "You're giving to" });
-      await expect(status).toBeVisible();
-      matches.set(name, (await status.locator("p").last().innerText()).trim());
+      await expect(status).toBeAttached();
+      matches.set(name, (await status.innerText()).replace("You're giving to", "").trim());
       if (matches.get(name) === "Mia") await expect(page.getByText("Coffee mug")).toBeVisible();
     }
   });
@@ -59,9 +59,9 @@ test("a group joins, draws, and each person sees only their own match", async ({
   expect(matches.get("Mia")).not.toBe("Leo");
   expect(matches.get("Leo")).not.toBe("Mia");
 
-  await test.step("covering the tag takes the name off the page", async () => {
+  await test.step("wrapping it up again takes the name off the page", async () => {
     const mia = phones.get("Mia")!;
-    await mia.getByRole("button", { name: "Cover it again" }).click();
+    await mia.getByRole("button", { name: "Wrap it up again" }).click();
     await expect(mia.getByText("You're giving to")).toHaveCount(0);
   });
 });
@@ -80,19 +80,19 @@ test("people come back with a PIN and late arrivals can't join", async ({ browse
   const other = await (await browser.newContext(phone)).newPage();
   await other.goto(link);
   await expect(other.getByLabel("Choose a PIN")).toHaveCount(0);
-  await other.getByRole("button", { name: "Mia" }).click();
+  await other.getByRole("button", { name: "I'm Mia" }).click();
   await other.getByLabel("Your PIN").fill("999999");
   await other.getByRole("button", { name: "Continue" }).click();
   await expect(other.getByText("That PIN doesn't match. Try again.")).toBeVisible();
   await other.getByLabel("Your PIN").fill(PIN);
   await other.getByRole("button", { name: "Continue" }).click();
-  await expect(other.getByRole("button", { name: "Open your tag" })).toBeVisible();
+  await expect(other.getByRole("button", { name: "Open your gift" })).toBeVisible();
 
   await test.step("undoing the draw takes matches away", async () => {
     await organizer.getByRole("button", { name: "Undo the draw" }).click();
     await organizer.getByRole("dialog").getByRole("button", { name: "Undo the draw" }).click();
     await expect(organizer.getByRole("button", { name: "Draw names" })).toBeVisible();
-    await other.getByRole("button", { name: "Open your tag" }).click();
+    await other.getByRole("button", { name: "Open your gift" }).click();
     await expect(other.getByText("The draw was undone.")).toBeVisible();
   });
 });

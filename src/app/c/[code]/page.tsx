@@ -4,8 +4,8 @@ import { leaveDevice } from "@/actions/participant";
 import { Circle } from "@/components/circle/circle";
 import { EventFacts } from "@/components/events/event-facts";
 import { LiveRefresh } from "@/components/live-refresh";
-import { GiftTag } from "@/components/participant/gift-tag";
 import { FrontDoor } from "@/components/participant/front-door";
+import { GiftReveal } from "@/components/participant/gift-reveal";
 import { WishlistEditor } from "@/components/participant/wishlist-editor";
 import { SiteHeader } from "@/components/site-header";
 import { Notice } from "@/components/ui/notice";
@@ -66,7 +66,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
               {drawn ? (
                 <>
                   {event.draw_count > 1 && <Notice>Names were drawn again, so you may have a new person.</Notice>}
-                  <GiftTag code={code} name={person.name} />
+                  <GiftReveal code={code} name={person.name} />
                 </>
               ) : (
                 <div className="grid gap-6 text-center">

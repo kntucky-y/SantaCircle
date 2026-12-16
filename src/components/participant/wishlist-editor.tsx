@@ -8,7 +8,7 @@ import { Notice } from "@/components/ui/notice";
 import { useFormAction } from "@/components/ui/use-form-action";
 import type { ActionResult } from "@/lib/action-result";
 import type { Wish } from "@/server/participant";
-import { WishDetails } from "./wish-details";
+import { WishLine } from "./wish-details";
 
 type FormProps = {
   action: (previous: ActionResult, form: FormData) => Promise<ActionResult>;
@@ -68,7 +68,7 @@ function WishForm({ action, wish, onDone, onCancel }: FormProps) {
   );
 }
 
-function WishRow({ code, wish }: { code: string; wish: Wish }) {
+function WishRow({ code, wish, index }: { code: string; wish: Wish; index: number }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string>();
   const [removing, startRemoving] = useTransition();
@@ -85,10 +85,9 @@ function WishRow({ code, wish }: { code: string; wish: Wish }) {
   }
 
   return (
-    <div className="grid gap-2">
-      <div className="flex items-start justify-between gap-4">
-        <WishDetails wish={wish} />
-        <div className="-mt-2 -mr-2 flex shrink-0">
+    <div className="grid grid-cols-1 gap-2">
+      <WishLine wish={wish} index={index}>
+        <div className="-mt-2 flex shrink-0 items-start max-sm:mt-0 max-sm:-mb-2 max-sm:-ml-4 sm:-mr-2">
           <Button variant="plain" className="px-2 text-sm" aria-label={`Edit ${wish.name}`} onClick={() => setEditing(true)}>
             Edit
           </Button>
@@ -107,7 +106,7 @@ function WishRow({ code, wish }: { code: string; wish: Wish }) {
             Remove
           </Button>
         </div>
-      </div>
+      </WishLine>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );
@@ -117,7 +116,7 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
   const [adding, setAdding] = useState(false);
 
   return (
-    <section aria-labelledby="wishlist-title" className="grid gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
+    <section aria-labelledby="wishlist-title" className="grid grid-cols-1 gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
       <div>
         <h2 id="wishlist-title" className="text-xl font-semibold">
           Your wishlist
@@ -126,9 +125,9 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
       </div>
       {wishes.length > 0 && (
         <ul className="divide-y divide-line">
-          {wishes.map((wish) => (
+          {wishes.map((wish, index) => (
             <li key={wish.id} className="py-4 first:pt-0">
-              <WishRow code={code} wish={wish} />
+              <WishRow code={code} wish={wish} index={index} />
             </li>
           ))}
         </ul>
