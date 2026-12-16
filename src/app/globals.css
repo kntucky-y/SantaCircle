@@ -34,6 +34,7 @@
   --art-snow-shade: #dbe5e1;
   --art-skin: #f3cdb0;
   --art-skin-deep: #d9a27e;
+  --art-fair: #eabf9f;
   --art-tan: #d8a27c;
   --art-tan-deep: #b97f5b;
   --art-fur: #a87a5c;
@@ -41,6 +42,10 @@
   --art-fur-deep: #7d5740;
   --art-cookie: #cf9a63;
   --art-carrot: #e39a5f;
+  --art-blue: #6c9bc9;
+  --art-blue-deep: #41699a;
+  --art-blue-light: #cfe1f2;
+  --art-hair: #4b352f;
   --art-cheek: #ea9f9c;
   --art-slate: #44555c;
   --art-ink: #2a332f;
@@ -69,7 +74,10 @@
   --art-snow: #efece4;
   --art-snow-shade: #c9d4cf;
   --art-skin: #e9c2a5;
+  --art-fair: #e0b495;
   --art-slate: #5a6d75;
+  --art-blue: #6893bf;
+  --art-blue-light: #b9cde0;
 }
 
 @theme inline {
