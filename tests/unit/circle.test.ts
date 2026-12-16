@@ -9,7 +9,7 @@ describe("threadPath", () => {
     expect([0, 1, 2].map((count) => threadPath(count, 0))).toEqual(["", "", ""]);
   });
 
-  it.each([3, 4, 5, 6, 7, 8, 12, 17, 24])("visits each of %i seats once and leaves the middle clear", (count) => {
+  it.each([3, 4, 5, 6, 7, 8, 9, 12, 17, 24])("visits each of %i seats once and leaves the middle clear", (count) => {
     for (let pattern = 0; pattern < 4; pattern++) {
       const curves = ends(threadPath(count, pattern));
       const visited = new Set(curves.map(([, , x, y]) => `${x} ${y}`));
