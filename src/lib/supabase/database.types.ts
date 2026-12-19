@@ -39,14 +39,14 @@ isOneToOne: true
                   ]
                 },"events": {
                   Row: {
-                    "budget_amount": number | null,"created_at": string,"currency": string,"draw_count": number,"drawn_at": string | null,"exchange_date": string | null,"id": string,"join_code": string,"name": string,"note": string | null,"owner_id": string,"status": Database["public"]['Enums']["event_status"]
+                    "budget_amount": number | null,"budget_min": number | null,"budget_max": number | null,"use_codenames": boolean,"created_at": string,"currency": string,"draw_count": number,"drawn_at": string | null,"exchange_date": string | null,"id": string,"join_code": string,"name": string,"note": string | null,"owner_id": string,"status": Database["public"]['Enums']["event_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "budget_amount"?: number | null,"created_at"?: string,"currency"?: string,"draw_count"?: number,"drawn_at"?: string | null,"exchange_date"?: string | null,"id"?: string,"join_code"?: string,"name": string,"note"?: string | null,"owner_id"?: string,"status"?: Database["public"]['Enums']["event_status"]
+                    "budget_amount"?: number | null,"budget_min"?: number | null,"budget_max"?: number | null,"use_codenames"?: boolean,"created_at"?: string,"currency"?: string,"draw_count"?: number,"drawn_at"?: string | null,"exchange_date"?: string | null,"id"?: string,"join_code"?: string,"name": string,"note"?: string | null,"owner_id"?: string,"status"?: Database["public"]['Enums']["event_status"]
                   }
                   Update: {
-                    "budget_amount"?: number | null,"created_at"?: string,"currency"?: string,"draw_count"?: number,"drawn_at"?: string | null,"exchange_date"?: string | null,"id"?: string,"join_code"?: string,"name"?: string,"note"?: string | null,"owner_id"?: string,"status"?: Database["public"]['Enums']["event_status"]
+                    "budget_amount"?: number | null,"budget_min"?: number | null,"budget_max"?: number | null,"use_codenames"?: boolean,"created_at"?: string,"currency"?: string,"draw_count"?: number,"drawn_at"?: string | null,"exchange_date"?: string | null,"id"?: string,"join_code"?: string,"name"?: string,"note"?: string | null,"owner_id"?: string,"status"?: Database["public"]['Enums']["event_status"]
                   }
                   Relationships: [
                     
@@ -105,11 +105,11 @@ isOneToOne: false
                   ]
                 },"participants": {
                   Row: {
-                    "avatar": string,"event_id": string,"failed_pins": number,"id": string,"joined_at": string,"locked_until": string | null,"name": string,"name_key": string,"pin_hash": string | null,"pin_reset_at": string | null
+                    "avatar": string,"codename": string,"event_id": string,"failed_pins": number,"id": string,"joined_at": string,"locked_until": string | null,"name": string,"name_key": string,"pin_hash": string | null,"pin_reset_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar"?: string,"event_id": string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name": string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
+                    "avatar"?: string,"codename"?: string,"event_id": string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name": string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
                   }
                   Update: {
                     "avatar"?: string,"event_id"?: string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name"?: string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
@@ -175,7 +175,7 @@ isOneToOne: false
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
 "join_event":
-{ Args: { "p_avatar": string,"p_code": string,"p_name": string,"p_pin": string,"p_token_hash": string }; Returns: string
+{ Args: { "p_avatar": string,"p_code": string,"p_codename": string,"p_name": string,"p_pin": string,"p_token_hash": string }; Returns: string
                            },
 "reset_pin":
 { Args: { "p_participant_id": string }; Returns: undefined
@@ -185,6 +185,9 @@ isOneToOne: false
                            },
 "sign_in_participant":
 { Args: { "p_code": string,"p_participant_id": string,"p_pin": string,"p_token_hash": string }; Returns: string
+                           },
+"update_participant_names":
+{ Args: { "p_codename": string,"p_name": string,"p_token_hash": string }; Returns: undefined
                            },
 "undo_draw":
 { Args: { "p_event_id": string }; Returns: undefined

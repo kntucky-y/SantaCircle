@@ -16,7 +16,7 @@ const hash = (token: string) => createHash("sha256").update(token).digest("hex")
 const looksLikeCode = (code: string) => /^[0-9a-f]{20}$/.test(code);
 
 export type Wish = { id: string; name: string; note: string | null; url: string | null };
-export type ListedPerson = { id: string; name: string; avatar: Avatar; needsPin: boolean; pinResetAt: string | null };
+export type ListedPerson = { id: string; name: string; codename: string; avatar: Avatar; needsPin: boolean; pinResetAt: string | null };
 
 export function newSessionToken(): { token: string; tokenHash: string } {
   const token = randomBytes(32).toString("base64url");
@@ -41,6 +41,12 @@ export async function forgetPerson(code: string): Promise<void> {
   cookieStore.set(COOKIE, "", { path: `/c/${code}`, maxAge: 0 });
 }
 
+export async function currentTokenHash(code: string): Promise<string | null> {
+  if (!looksLikeCode(code)) return null;
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? hash(token) : null;
+}
+
 /** What anyone holding the group link may see: the event's details and who has joined. */
 export const getCircle = cache(async (code: string) => {
   if (!looksLikeCode(code)) return null;
@@ -48,7 +54,7 @@ export const getCircle = cache(async (code: string) => {
   const { data, error } = await createServiceClient()
     .from("events")
     .select(
-      "id, name, note, exchange_date, budget_amount, currency, status, draw_count, participants!participants_event_id_fkey(id, name, avatar, pin_hash, pin_reset_at)",
+      "id, name, note, exchange_date, budget_min, budget_max, currency, status, draw_count, use_codenames, participants!participants_event_id_fkey(id, name, codename, avatar, pin_hash, pin_reset_at)",
     )
     .eq("join_code", code)
     .order("joined_at", { referencedTable: "participants" })
@@ -58,9 +64,10 @@ export const getCircle = cache(async (code: string) => {
 
   const { participants, ...event } = data;
   const people = participants.map(
-    ({ id, name, avatar, pin_hash, pin_reset_at }): ListedPerson => ({
+    ({ id, name, codename, avatar, pin_hash, pin_reset_at }): ListedPerson => ({
       id,
       name,
+      codename,
       avatar: toAvatar(avatar),
       needsPin: pin_hash === null,
       pinResetAt: pin_reset_at,
@@ -79,7 +86,7 @@ export const getPerson = cache(async (code: string) => {
 
   const { data, error } = await createServiceClient()
     .from("participant_sessions")
-    .select("participants!inner(id, name, event_id, pin_reset_at, events!participants_event_id_fkey!inner(join_code, status))")
+    .select("participants!inner(id, name, codename, event_id, pin_reset_at, events!participants_event_id_fkey!inner(join_code, status, use_codenames))")
     .eq("token_hash", hash(token))
     .eq("participants.events.join_code", code)
     .gt("expires_at", new Date().toISOString())
@@ -88,7 +95,7 @@ export const getPerson = cache(async (code: string) => {
   if (!data) return null;
 
   const { events: event, ...person } = data.participants;
-  return { ...person, eventStatus: event.status };
+  return { ...person, eventStatus: event.status, eventUseCodenames: event.use_codenames };
 });
 
 type Circle = NonNullable<Awaited<ReturnType<typeof getCircle>>>;

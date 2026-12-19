@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { done, failed, fromDatabase, invalid, type ActionResult } from "@/lib/action-result";
 import { toAvatar, type Avatar } from "@/lib/avatars";
 import { createServiceClient } from "@/lib/supabase/service";
-import { idSchema, joinSchema, signInSchema, wishSchema } from "@/lib/validation";
+import { idSchema, joinSchema, participantNamesSchema, signInSchema, wishSchema } from "@/lib/validation";
 import {
   forgetPerson,
+  currentTokenHash,
   getPerson,
   getWishlist,
   newSessionToken,
@@ -35,16 +36,37 @@ export async function joinCircle(code: string, _: ActionResult, form: FormData):
   const { error } = await createServiceClient().rpc("join_event", {
     p_code: code,
     p_name: parsed.data.name,
+    p_codename: parsed.data.codename,
     p_pin: parsed.data.pin,
     p_avatar: parsed.data.avatar,
     p_token_hash: tokenHash,
   });
   if (error?.message === "name_taken") return { ok: false, fields: { name: fromDatabase(error).message } };
+  if (error?.message === "codename_taken") return { ok: false, fields: { codename: "Someone already uses that codename. Choose another." } };
   if (error) return fromDatabase(error);
 
   await rememberPerson(code, token);
   revalidatePath(`/c/${code}`);
   return done;
+}
+
+export async function updateParticipantNames(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const person = await getPerson(code);
+  if (!person) return signedOut;
+  const parsed = participantNamesSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return invalid(parsed.error);
+  const tokenHash = await currentTokenHash(code);
+  if (!tokenHash) return signedOut;
+  const { error } = await createServiceClient().rpc("update_participant_names", {
+    p_token_hash: tokenHash,
+    p_name: parsed.data.name,
+    p_codename: parsed.data.codename,
+  });
+  if (error?.message === "name_taken") return { ok: false, fields: { name: "That name is already used in this circle." } };
+  if (error?.message === "codename_taken") return { ok: false, fields: { codename: "That codename is already used in this circle." } };
+  if (error) return fromDatabase(error);
+  revalidatePath(`/c/${code}`);
+  return { ok: true, message: "Your names were updated." };
 }
 
 export async function comeBack(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
@@ -141,13 +163,13 @@ export async function openGift(code: string): Promise<Reveal> {
 
   const { data, error } = await createServiceClient()
     .from("assignments")
-    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, avatar)")
+    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, codename, avatar)")
     .match({ event_id: person.event_id, giver_id: person.id })
     .maybeSingle();
   if (error) return { ok: false, message: fromDatabase(error).message! };
   if (!data || person.eventStatus !== "drawn") {
     return { ok: false, message: "The draw was undone. Wait for your organizer to draw again." };
   }
-  const { id, name, avatar } = data.recipient;
-  return { ok: true, name, avatar: toAvatar(avatar), wishes: await getWishlist(id) };
+  const { id, name, codename, avatar } = data.recipient;
+  return { ok: true, name: person.eventUseCodenames ? codename : name, avatar: toAvatar(avatar), wishes: await getWishlist(id) };
 }

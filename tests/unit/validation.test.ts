@@ -2,22 +2,22 @@ import { describe, expect, it } from "vitest";
 import { eventSchema, joinSchema, wishSchema } from "@/lib/validation";
 
 describe("eventSchema", () => {
-  const base = { name: "Barkada", note: "", exchange_date: "", budget_amount: "", currency: "PHP" };
+  const base = { name: "Barkada", note: "", exchange_date: "", budget_min: "", budget_max: "", currency: "PHP", use_codenames: "" };
 
   it("tidies the name and treats empty fields as not set", () => {
     expect(eventSchema.parse({ ...base, name: "  Barkada   Christmas " })).toEqual({
-      name: "Barkada Christmas", note: null, exchange_date: null, budget_amount: null, currency: "PHP",
+      name: "Barkada Christmas", note: null, exchange_date: null, budget_min: null, budget_max: null, currency: "PHP", use_codenames: false,
     });
   });
 
   it("reads a budget and date", () => {
-    const parsed = eventSchema.parse({ ...base, budget_amount: "499.999", exchange_date: "2026-12-25" });
-    expect(parsed).toMatchObject({ budget_amount: 500, exchange_date: "2026-12-25" });
+    const parsed = eventSchema.parse({ ...base, budget_min: "499.999", exchange_date: "2026-12-25" });
+    expect(parsed).toMatchObject({ budget_min: 500, exchange_date: "2026-12-25" });
   });
 
   it.each([
-    ["name", ""], ["name", "x".repeat(81)], ["budget_amount", "-5"], ["budget_amount", "abc"],
-    ["budget_amount", "0.001"], ["exchange_date", "2026-02-31"], ["currency", "XYZ"],
+    ["name", ""], ["name", "x".repeat(81)], ["budget_min", "-5"], ["budget_min", "abc"],
+    ["budget_min", "0.001"], ["exchange_date", "2026-02-31"], ["currency", "XYZ"],
   ])("refuses %s = %j", (field, value) => {
     expect(eventSchema.safeParse({ ...base, [field]: value }).success).toBe(false);
   });
@@ -25,14 +25,14 @@ describe("eventSchema", () => {
 
 describe("joinSchema", () => {
   it.each(["12345", "1234567", "12345a", "", null])("refuses the PIN %j", (pin) => {
-    expect(joinSchema.safeParse({ name: "Mia", pin, avatar: "elf" }).success).toBe(false);
+    expect(joinSchema.safeParse({ name: "Mia", codename: "MiaElf", pin, avatar: "elf" }).success).toBe(false);
   });
   it("accepts six digits, including leading zeros", () => {
-    const person = { name: "Mia", pin: "001234", avatar: "mrs-claus" };
+    const person = { name: "Mia", codename: "MiaElf", pin: "001234", avatar: "mrs-claus" };
     expect(joinSchema.parse({ ...person, name: " Mia " })).toEqual(person);
   });
   it.each(["grinch", "", null])("refuses the character %j", (avatar) => {
-    expect(joinSchema.safeParse({ name: "Mia", pin: "001234", avatar }).success).toBe(false);
+    expect(joinSchema.safeParse({ name: "Mia", codename: "MiaElf", pin: "001234", avatar }).success).toBe(false);
   });
 });
 

@@ -15,7 +15,7 @@ export const loadEvent = cache(async (rawId: string) => {
   const [event, people, rules] = await Promise.all([
     supabase
       .from("events")
-      .select("id, name, note, exchange_date, budget_amount, currency, join_code, status")
+      .select("id, name, note, exchange_date, budget_min, budget_max, currency, join_code, status, use_codenames")
       .eq("id", id.data)
       .maybeSingle(),
     supabase.rpc("event_people", { p_event_id: id.data }),

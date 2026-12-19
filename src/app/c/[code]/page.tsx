@@ -8,6 +8,7 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { FrontDoor } from "@/components/participant/front-door";
 import { GiftReveal } from "@/components/participant/gift-reveal";
 import { WishlistEditor } from "@/components/participant/wishlist-editor";
+import { NameEditor } from "@/components/participant/name-editor";
 import { CharacterFace } from "@/components/art/characters";
 import { LightString } from "@/components/art/light-string";
 import { Village } from "@/components/art/village";
@@ -43,7 +44,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
       : event.draw_count > 0
         ? "The organizer undid the draw."
         : undefined;
-  const seats = people.map(({ id, name, avatar }) => ({ id, name, avatar }));
+  const seats = people.map(({ id, name, codename, avatar }) => ({ id, name: event.use_codenames ? codename : name, avatar }));
 
   return (
     <>
@@ -69,7 +70,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
             <p className="text-muted">The organizer called it off, so there are no gifts to buy.</p>
           </div>
         ) : !person ? (
-          <FrontDoor code={code} people={people} drawn={drawn} />
+          <FrontDoor code={code} people={people} drawn={drawn} useCodenames={event.use_codenames} />
         ) : (
           <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-2">
             <div className="grid grid-cols-1 gap-6">
@@ -97,6 +98,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                         : "Your gift shows up here as soon as names are drawn. You can also close this and come back to the same link with your PIN."}
                     </p>
                   </div>
+                  <NameEditor key={`${person.name}:${person.codename}`} code={code} name={person.name} codename={person.codename} />
                 </div>
               )}
             </div>

@@ -34,6 +34,14 @@ function JoinForm({ code, suggested }: { code: string; suggested: Avatar }) {
         defaultValue={typedValue("name")}
         error={result.fields?.name}
       />
+      <TextField
+        label="Your codename"
+        name="codename"
+        maxLength={40}
+        hint="Shown in the participant list when the host turns on codenames."
+        defaultValue={typedValue("codename")}
+        error={result.fields?.codename}
+      />
       <AvatarPicker initial={suggested} />
       <TextField
         {...pinProps}
@@ -50,7 +58,7 @@ function JoinForm({ code, suggested }: { code: string; suggested: Avatar }) {
   );
 }
 
-function PinForm({ code, person, onBack }: { code: string; person: ListedPerson; onBack: () => void }) {
+function PinForm({ code, person, onBack, useCodenames }: { code: string; person: ListedPerson; onBack: () => void; useCodenames: boolean }) {
   const { result, submit, busy } = useFormAction(comeBack.bind(null, code));
 
   return (
@@ -77,7 +85,7 @@ function PinForm({ code, person, onBack }: { code: string; person: ListedPerson;
           Continue
         </Button>
         <Button variant="plain" onClick={onBack} disabled={busy} className="min-h-12">
-          Not {person.name}
+          Not {useCodenames ? person.codename : person.name}
         </Button>
       </div>
     </form>
@@ -90,9 +98,10 @@ type Props = {
   canJoin: boolean;
   personId: string | undefined;
   onPick: (id: string | undefined) => void;
+  useCodenames: boolean;
 };
 
-export function JoinPanel({ code, people, canJoin, personId, onPick }: Props) {
+export function JoinPanel({ code, people, canJoin, personId, onPick, useCodenames }: Props) {
   const person = people.find(({ id }) => id === personId);
 
   if (person) {
@@ -101,10 +110,10 @@ export function JoinPanel({ code, people, canJoin, personId, onPick }: Props) {
         <div className="flex items-center gap-4">
           <CharacterFace avatar={person.avatar} className="hop w-20" />
           <h2 id="pin-title" className="text-2xl leading-tight font-semibold wrap-anywhere">
-            Welcome back, {person.name}
+            Welcome back, {useCodenames ? person.codename : person.name}
           </h2>
         </div>
-        <PinForm key={person.id} code={code} person={person} onBack={() => onPick(undefined)} />
+        <PinForm key={person.id} code={code} person={person} onBack={() => onPick(undefined)} useCodenames={useCodenames} />
       </section>
     );
   }
@@ -125,11 +134,11 @@ export function JoinPanel({ code, people, canJoin, personId, onPick }: Props) {
             {canJoin ? "Already joined? Tap your name" : "Tap your name"}
           </h2>
           <ul className="flex flex-wrap gap-2">
-            {people.map(({ id, name, avatar }) => (
+            {people.map(({ id, name, codename, avatar }) => (
               <li key={id} className="max-w-full">
                 <Button variant="quiet" onClick={() => onPick(id)} className="max-w-full py-1 pl-2 text-left wrap-anywhere">
                   <CharacterFace avatar={avatar} className="w-9" />
-                  {name}
+                  {useCodenames ? codename : name}
                 </Button>
               </li>
             ))}
