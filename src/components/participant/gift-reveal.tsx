@@ -18,7 +18,7 @@ const CLOSE_MS = 400;
  * The match isn't on the page until the present is opened, and closing it takes the name away
  * again, so someone looking over a shoulder or at the page source sees nothing.
  */
-export function GiftReveal({ code, name }: { code: string; name: string }) {
+export function GiftReveal({ code, name, codename }: { code: string; name: string; codename: string }) {
   const still = useStill();
   const [match, setMatch] = useState<Extract<Reveal, { ok: true }>>();
   const [open, setOpen] = useState(false);
@@ -52,6 +52,7 @@ export function GiftReveal({ code, name }: { code: string; name: string }) {
           aria-hidden={open}
         >
           <h2 className="text-3xl leading-tight font-semibold wrap-anywhere">{name}, this one&apos;s for you</h2>
+          <p className="mt-1 text-sm text-muted opacity-70">Your codename: {codename}</p>
           <p className="mt-2 text-muted">Make sure nobody&apos;s looking.</p>
         </m.div>
 

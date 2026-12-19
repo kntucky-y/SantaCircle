@@ -83,7 +83,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                 <>
                   {event.draw_count > 1 && <Notice>Names were drawn again, so you may have a new person.</Notice>}
                   {/* A new draw starts with a wrapped gift, even if the old one was open. */}
-                  <GiftReveal key={event.draw_count} code={code} name={person.name} />
+                  <GiftReveal key={event.draw_count} code={code} name={person.name} codename={person.codename} />
                 </>
               ) : (
                 <div className="grid grid-cols-1 gap-10 text-center">
@@ -92,6 +92,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                   </Circle>
                   <div className="grid gap-2">
                     <h2 className="text-2xl font-semibold wrap-anywhere">You&apos;re in, {person.name}</h2>
+                    <p className="text-sm text-muted opacity-70">Your codename: {person.codename}</p>
                     <p className="text-muted">
                       {event.draw_count > 0
                         ? "The last draw was undone, so forget that name. Your new gift shows up here once names are drawn again."

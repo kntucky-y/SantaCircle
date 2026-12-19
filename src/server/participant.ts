@@ -67,7 +67,8 @@ export const getCircle = cache(async (code: string) => {
     ({ id, name, codename, avatar, pin_hash, pin_reset_at }): ListedPerson => ({
       id,
       name,
-      codename,
+      // When codename mode is off, don't serialize other participants' codenames to the browser.
+      codename: data.use_codenames ? codename : "",
       avatar: toAvatar(avatar),
       needsPin: pin_hash === null,
       pinResetAt: pin_reset_at,
