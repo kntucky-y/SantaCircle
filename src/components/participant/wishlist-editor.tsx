@@ -27,9 +27,9 @@ function WishForm({ action, wish, onDone, onCancel }: FormProps) {
   return (
     <form action={submit} noValidate className="grid gap-4">
       <TextField
-        label="What would you like?"
+        label="One gift idea"
         name="name"
-        placeholder="A good coffee mug"
+        placeholder="For example, a good coffee mug"
         maxLength={120}
         defaultValue={typedValue("name") ?? wish?.name}
         error={result.fields?.name}
@@ -56,7 +56,7 @@ function WishForm({ action, wish, onDone, onCancel }: FormProps) {
       {result.message && <Notice tone="error">{result.message}</Notice>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" busy={busy}>
-          {wish ? "Save" : "Add to my wishlist"}
+          {wish ? "Save changes" : "Add this wish"}
         </Button>
         {onCancel && (
           <Button variant="plain" disabled={busy} onClick={onCancel}>
@@ -121,7 +121,10 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
         <h2 id="wishlist-title" className="text-xl font-semibold">
           Your wishlist
         </h2>
-        <p className="text-muted">Only the person who draws you can see it. You can change it any time.</p>
+        <p className="max-w-prose text-muted">
+          Add one gift idea per entry. Save it, then choose <span className="font-medium text-ink">Add another wish</span> to add more.
+          Only the person who draws you can see your wishlist.
+        </p>
       </div>
       {wishes.length > 0 && (
         <ul className="divide-y divide-line">
