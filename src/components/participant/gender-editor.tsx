@@ -37,9 +37,9 @@ export function GenderEditor({ code, gender, onSaved }: { code: string; gender: 
         </div>
       ) : (
         <form action={submit} noValidate className="grid gap-3">
-          <fieldset className="grid gap-2">
+          <fieldset className="grid gap-3">
             <legend className="text-sm font-medium">Choose an option</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {GENDERS.map((value) => (
                 <label key={value} className="cursor-pointer">
                   <input
@@ -50,7 +50,7 @@ export function GenderEditor({ code, gender, onSaved }: { code: string; gender: 
                     onChange={() => setSelected(value)}
                     className="peer sr-only"
                   />
-                  <span className="inline-flex min-h-10 items-center rounded-control border border-line bg-surface px-3 text-sm text-muted transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                  <span className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 py-2 text-sm text-muted transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                     {GENDER_LABELS[value]}
                   </span>
                 </label>
