@@ -5,6 +5,7 @@ import { addWish, removeWish, updateWish } from "@/actions/participant";
 import { Button } from "@/components/ui/button";
 import { TextArea, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { Toast } from "@/components/ui/toast";
 import { useFormAction } from "@/components/ui/use-form-action";
 import type { ActionResult } from "@/lib/action-result";
 import type { Wish } from "@/server/participant";
@@ -68,7 +69,7 @@ function WishForm({ action, wish, onDone, onCancel }: FormProps) {
   );
 }
 
-function WishRow({ code, wish, index }: { code: string; wish: Wish; index: number }) {
+function WishRow({ code, wish, index, onChanged, onRemoved }: { code: string; wish: Wish; index: number; onChanged: () => void; onRemoved: () => void }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string>();
   const [removing, startRemoving] = useTransition();
@@ -78,7 +79,10 @@ function WishRow({ code, wish, index }: { code: string; wish: Wish; index: numbe
       <WishForm
         action={updateWish.bind(null, code, wish.id)}
         wish={wish}
-        onDone={() => setEditing(false)}
+        onDone={() => {
+          setEditing(false);
+          onChanged();
+        }}
         onCancel={() => setEditing(false)}
       />
     );
@@ -100,6 +104,7 @@ function WishRow({ code, wish, index }: { code: string; wish: Wish; index: numbe
               startRemoving(async () => {
                 const result = await removeWish(code, wish.id);
                 if (!result.ok) setError(result.message);
+                else onRemoved();
               })
             }
           >
@@ -114,6 +119,7 @@ function WishRow({ code, wish, index }: { code: string; wish: Wish; index: numbe
 
 export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] }) {
   const [adding, setAdding] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   return (
     <section aria-labelledby="wishlist-title" className="grid grid-cols-1 gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
@@ -130,7 +136,13 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
         <ul className="divide-y divide-line">
           {wishes.map((wish, index) => (
             <li key={wish.id} className="py-4 first:pt-0">
-              <WishRow code={code} wish={wish} index={index} />
+              <WishRow
+                code={code}
+                wish={wish}
+                index={index}
+                onChanged={() => setToast("Wishlist item updated.")}
+                onRemoved={() => setToast("Wishlist item removed.")}
+              />
             </li>
           ))}
         </ul>
@@ -138,7 +150,10 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
       {adding || wishes.length === 0 ? (
         <WishForm
           action={addWish.bind(null, code)}
-          onDone={() => setAdding(false)}
+          onDone={() => {
+            setAdding(false);
+            setToast("Wishlist item added.");
+          }}
           onCancel={wishes.length > 0 ? () => setAdding(false) : undefined}
         />
       ) : (
@@ -146,6 +161,7 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
           Add another wish
         </Button>
       )}
+      <Toast message={toast} onClose={() => setToast(null)} />
     </section>
   );
 }
