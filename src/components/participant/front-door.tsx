@@ -27,7 +27,7 @@ export function FrontDoor({ code, people, drawn, useCodenames }: { code: string;
             ? "Names are drawn. Tap yourself to open your gift."
             : people.length === 0
               ? "Be the first one in."
-              : `${formatCount(people.length, "person", "people")} in so far.`}
+              : `${formatCount(people.length, "person", "people")} in so far. Already joined? Tap your name in the circle to sign in.`}
         </p>
       </div>
     </div>

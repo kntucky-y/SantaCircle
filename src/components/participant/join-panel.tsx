@@ -128,23 +128,6 @@ export function JoinPanel({ code, people, canJoin, personId, onPick, useCodename
           <JoinForm code={code} suggested={AVATARS[people.length % AVATARS.length]!} />
         </section>
       )}
-      {people.length > 0 && (
-        <section className="grid grid-cols-1 gap-4" aria-labelledby="back-title">
-          <h2 id="back-title" className={canJoin ? "text-lg font-semibold" : "text-2xl font-semibold"}>
-            {canJoin ? "Already joined? Tap your name" : "Tap your name"}
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {people.map(({ id, name, codename, avatar }) => (
-              <li key={id} className="max-w-full">
-                <Button variant="quiet" onClick={() => onPick(id)} className="max-w-full py-1 pl-2 text-left wrap-anywhere">
-                  <CharacterFace avatar={avatar} className="w-9" />
-                  {useCodenames ? codename : name}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }
