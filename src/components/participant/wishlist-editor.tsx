@@ -7,6 +7,8 @@ import { TextArea, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { Toast } from "@/components/ui/toast";
 import { useFormAction } from "@/components/ui/use-form-action";
+import { GenderEditor } from "@/components/participant/gender-editor";
+import type { Gender } from "@/lib/genders";
 import type { ActionResult } from "@/lib/action-result";
 import type { Wish } from "@/server/participant";
 import { WishLine } from "./wish-details";
@@ -117,7 +119,7 @@ function WishRow({ code, wish, index, onChanged, onRemoved }: { code: string; wi
   );
 }
 
-export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] }) {
+export function WishlistEditor({ code, wishes, gender }: { code: string; wishes: Wish[]; gender: Gender | null }) {
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -132,6 +134,7 @@ export function WishlistEditor({ code, wishes }: { code: string; wishes: Wish[] 
           Only the person who draws you can see your wishlist.
         </p>
       </div>
+      <GenderEditor code={code} gender={gender} onSaved={() => setToast("Your gift-giving hint was saved.")} />
       {wishes.length > 0 && (
         <ul className="divide-y divide-line">
           {wishes.map((wish, index) => (

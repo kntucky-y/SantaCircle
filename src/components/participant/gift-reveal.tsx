@@ -8,6 +8,7 @@ import { RevealTag } from "@/components/art/reveal-tag";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useStill } from "@/lib/use-still";
+import { GENDER_LABELS } from "@/lib/genders";
 import { WishList } from "./wish-details";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -94,6 +95,9 @@ export function GiftReveal({ code, name, codename }: { code: string; name: strin
           transition={{ duration: 0.6, delay: still ? 0 : 0.7, ease: EASE }}
           className="grid grid-cols-1 gap-4 rounded-card border border-line bg-surface p-4 sm:p-6"
         >
+          {match.gender && (
+            <p className="text-sm text-muted">Gender: {GENDER_LABELS[match.gender]}</p>
+          )}
           <h2 className="text-xl font-semibold wrap-anywhere">What {match.name} would like</h2>
           {match.wishes.length === 0 ? (
             <p className="text-muted">Nothing yet. Check back later, or ask someone who knows them well.</p>

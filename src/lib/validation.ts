@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AVATARS } from "./avatars";
 import { CURRENCIES } from "./currencies";
+import { GENDERS } from "./genders";
 
 const tidy = (value: string) => value.trim().replace(/\s+/g, " ");
 const emptyToNull = (value: unknown) => (typeof value === "string" && value.trim() === "" ? null : value);
@@ -38,6 +39,8 @@ export const participantNamesSchema = z.object({
   name: text.transform(tidy).pipe(z.string().min(1, "Enter your name.").max(40, "Keep it under 40 characters.")),
   codename: text.transform(tidy).pipe(z.string().min(1, "Choose a codename.").max(40, "Keep it under 40 characters.")),
 });
+
+export const participantGenderSchema = z.object({ gender: z.enum(GENDERS, "Choose a gender option.") });
 
 export const signInSchema = z.object({ participantId: z.uuid("Pick your name."), pin: pinSchema });
 

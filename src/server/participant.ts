@@ -6,6 +6,7 @@ import { cache } from "react";
 import { toAvatar, type Avatar } from "@/lib/avatars";
 import { createServiceClient } from "@/lib/supabase/service";
 import { fingerprint } from "./fingerprint";
+import { toGender } from "@/lib/genders";
 
 const COOKIE = "santacircle_person";
 const SIXTY_DAYS = 60 * 60 * 24 * 60;
@@ -87,7 +88,7 @@ export const getPerson = cache(async (code: string) => {
 
   const { data, error } = await createServiceClient()
     .from("participant_sessions")
-    .select("participants!inner(id, name, codename, event_id, pin_reset_at, events!participants_event_id_fkey!inner(join_code, status, use_codenames))")
+    .select("participants!inner(id, name, codename, gender, event_id, pin_reset_at, events!participants_event_id_fkey!inner(join_code, status, use_codenames))")
     .eq("token_hash", hash(token))
     .eq("participants.events.join_code", code)
     .gt("expires_at", new Date().toISOString())
@@ -96,7 +97,7 @@ export const getPerson = cache(async (code: string) => {
   if (!data) return null;
 
   const { events: event, ...person } = data.participants;
-  return { ...person, eventStatus: event.status, eventUseCodenames: event.use_codenames };
+  return { ...person, gender: toGender(person.gender), eventStatus: event.status, eventUseCodenames: event.use_codenames };
 });
 
 type Circle = NonNullable<Awaited<ReturnType<typeof getCircle>>>;

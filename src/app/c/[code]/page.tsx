@@ -103,7 +103,7 @@ export default async function CirclePage({ params }: PageProps<"/c/[code]">) {
                 </div>
               )}
             </div>
-            <WishlistEditor code={code} wishes={wishes} />
+            <WishlistEditor code={code} wishes={wishes} gender={person.gender} />
           </div>
         )}
       </main>

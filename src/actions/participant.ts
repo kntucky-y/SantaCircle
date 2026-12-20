@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { done, failed, fromDatabase, invalid, type ActionResult } from "@/lib/action-result";
 import { toAvatar, type Avatar } from "@/lib/avatars";
+import { toGender, type Gender } from "@/lib/genders";
 import { createServiceClient } from "@/lib/supabase/service";
-import { idSchema, joinSchema, participantNamesSchema, signInSchema, wishSchema } from "@/lib/validation";
+import { idSchema, joinSchema, participantGenderSchema, participantNamesSchema, signInSchema, wishSchema } from "@/lib/validation";
 import {
   forgetPerson,
   currentTokenHash,
@@ -67,6 +68,23 @@ export async function updateParticipantNames(code: string, _: ActionResult, form
   if (error) return fromDatabase(error);
   revalidatePath(`/c/${code}`);
   return { ok: true, message: "Your names were updated." };
+}
+
+export async function updateParticipantGender(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const person = await getPerson(code);
+  if (!person) return signedOut;
+  const parsed = participantGenderSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return invalid(parsed.error);
+
+  const { data, error } = await createServiceClient()
+    .from("participants")
+    .update({ gender: parsed.data.gender })
+    .match({ id: person.id, event_id: person.event_id })
+    .select("id");
+  if (error) return fromDatabase(error);
+  if (data.length === 0) return signedOut;
+  revalidatePath(`/c/${code}`);
+  return { ok: true, message: "Your gender was saved." };
 }
 
 export async function comeBack(code: string, _: ActionResult, form: FormData): Promise<ActionResult> {
@@ -154,7 +172,7 @@ export async function removeWish(code: string, wishId: string): Promise<ActionRe
   return done;
 }
 
-export type Reveal = { ok: true; name: string; avatar: Avatar; wishes: Wish[] } | { ok: false; message: string };
+export type Reveal = { ok: true; name: string; avatar: Avatar; gender: Gender | null; wishes: Wish[] } | { ok: false; message: string };
 
 /** Sends one match to its owner, and only when they open the present. */
 export async function openGift(code: string): Promise<Reveal> {
@@ -163,13 +181,19 @@ export async function openGift(code: string): Promise<Reveal> {
 
   const { data, error } = await createServiceClient()
     .from("assignments")
-    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, codename, avatar, draw_avatar)")
+    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, codename, avatar, draw_avatar, gender)")
     .match({ event_id: person.event_id, giver_id: person.id })
     .maybeSingle();
   if (error) return { ok: false, message: fromDatabase(error).message! };
   if (!data || person.eventStatus !== "drawn") {
     return { ok: false, message: "The draw was undone. Wait for your organizer to draw again." };
   }
-  const { id, name, codename, avatar, draw_avatar } = data.recipient;
-  return { ok: true, name: person.eventUseCodenames ? codename : name, avatar: toAvatar(draw_avatar ?? avatar), wishes: await getWishlist(id) };
+  const { id, name, codename, avatar, draw_avatar, gender } = data.recipient;
+  return {
+    ok: true,
+    name: person.eventUseCodenames ? codename : name,
+    avatar: toAvatar(draw_avatar ?? avatar),
+    gender: toGender(gender),
+    wishes: await getWishlist(id),
+  };
 }
