@@ -105,14 +105,14 @@ isOneToOne: false
                   ]
                 },"participants": {
                   Row: {
-                    "avatar": string,"codename": string,"event_id": string,"failed_pins": number,"id": string,"joined_at": string,"locked_until": string | null,"name": string,"name_key": string,"pin_hash": string | null,"pin_reset_at": string | null
+                    "avatar": string,"codename": string,"draw_avatar": string | null,"event_id": string,"failed_pins": number,"id": string,"joined_at": string,"locked_until": string | null,"name": string,"name_key": string,"pin_hash": string | null,"pin_reset_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar"?: string,"codename"?: string,"event_id": string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name": string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
+                    "avatar"?: string,"codename"?: string,"draw_avatar"?: string | null,"event_id": string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name": string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
                   }
                   Update: {
-                    "avatar"?: string,"event_id"?: string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name"?: string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
+                    "avatar"?: string,"codename"?: string,"draw_avatar"?: string | null,"event_id"?: string,"failed_pins"?: number,"id"?: string,"joined_at"?: string,"locked_until"?: string | null,"name"?: string,"name_key"?: never,"pin_hash"?: string | null,"pin_reset_at"?: string | null
                   }
                   Relationships: [
                     {

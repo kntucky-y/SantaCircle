@@ -163,13 +163,13 @@ export async function openGift(code: string): Promise<Reveal> {
 
   const { data, error } = await createServiceClient()
     .from("assignments")
-    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, codename, avatar)")
+    .select("recipient:participants!assignments_event_id_recipient_id_fkey(id, name, codename, avatar, draw_avatar)")
     .match({ event_id: person.event_id, giver_id: person.id })
     .maybeSingle();
   if (error) return { ok: false, message: fromDatabase(error).message! };
   if (!data || person.eventStatus !== "drawn") {
     return { ok: false, message: "The draw was undone. Wait for your organizer to draw again." };
   }
-  const { id, name, codename, avatar } = data.recipient;
-  return { ok: true, name: person.eventUseCodenames ? codename : name, avatar: toAvatar(avatar), wishes: await getWishlist(id) };
+  const { id, name, codename, avatar, draw_avatar } = data.recipient;
+  return { ok: true, name: person.eventUseCodenames ? codename : name, avatar: toAvatar(draw_avatar ?? avatar), wishes: await getWishlist(id) };
 }

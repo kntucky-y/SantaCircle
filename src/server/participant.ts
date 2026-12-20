@@ -54,7 +54,7 @@ export const getCircle = cache(async (code: string) => {
   const { data, error } = await createServiceClient()
     .from("events")
     .select(
-      "id, name, note, exchange_date, budget_min, budget_max, currency, status, draw_count, use_codenames, participants!participants_event_id_fkey(id, name, codename, avatar, pin_hash, pin_reset_at)",
+      "id, name, note, exchange_date, budget_min, budget_max, currency, status, draw_count, use_codenames, participants!participants_event_id_fkey(id, name, codename, avatar, draw_avatar, pin_hash, pin_reset_at)",
     )
     .eq("join_code", code)
     .order("joined_at", { referencedTable: "participants" })
@@ -64,12 +64,12 @@ export const getCircle = cache(async (code: string) => {
 
   const { participants, ...event } = data;
   const people = participants.map(
-    ({ id, name, codename, avatar, pin_hash, pin_reset_at }): ListedPerson => ({
+    ({ id, name, codename, avatar, draw_avatar, pin_hash, pin_reset_at }): ListedPerson => ({
       id,
       name,
       // When codename mode is off, don't serialize other participants' codenames to the browser.
       codename: data.use_codenames ? codename : "",
-      avatar: toAvatar(avatar),
+      avatar: toAvatar(data.status === "drawn" ? (draw_avatar ?? avatar) : avatar),
       needsPin: pin_hash === null,
       pinResetAt: pin_reset_at,
     }),
