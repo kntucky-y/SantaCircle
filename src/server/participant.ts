@@ -55,10 +55,11 @@ export const getCircle = cache(async (code: string) => {
   const { data, error } = await createServiceClient()
     .from("events")
     .select(
-      "id, name, note, exchange_date, budget_min, budget_max, currency, status, draw_count, use_codenames, participants!participants_event_id_fkey(id, name, codename, avatar, draw_avatar, pin_hash, pin_reset_at)",
+      "id, name, note, exchange_date, budget_min, budget_max, currency, status, draw_count, use_codenames, participants!participants_event_id_fkey(id, name, codename, avatar, draw_avatar, draw_position, pin_hash, pin_reset_at)",
     )
     .eq("join_code", code)
-    .order("joined_at", { referencedTable: "participants" })
+    .order("draw_position", { referencedTable: "participants", ascending: true, nullsFirst: false })
+    .order("joined_at", { referencedTable: "participants", ascending: true })
     .maybeSingle();
   if (error) throw new Error("Could not load the circle", { cause: error });
   if (!data) return null;
