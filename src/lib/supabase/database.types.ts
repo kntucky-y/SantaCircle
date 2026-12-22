@@ -168,7 +168,7 @@ isOneToOne: false
                            },
 "event_people":
 { Args: { "p_event_id": string }; Returns: {
-              "avatar": string,"has_pin": boolean,"has_wishlist": boolean,"id": string,"joined_at": string,"name": string
+              "avatar": string,"has_codename": boolean,"has_pin": boolean,"has_wishlist": boolean,"id": string,"joined_at": string,"name": string
             }[]
                            },
 "hit_rate_limit":
