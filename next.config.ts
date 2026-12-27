@@ -15,7 +15,7 @@ const contentSecurityPolicy = [
   `form-action 'self' ${supabaseUrl} https://accounts.google.com`.trim(),
   "base-uri 'self'",
   "object-src 'none'",
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self' https://kentjester.vercel.app",
 ].join("; ");
 
 const nextConfig: NextConfig = {
