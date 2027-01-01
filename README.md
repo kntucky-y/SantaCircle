@@ -142,8 +142,8 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the decisions behind it.
 
 ## License
 
-SantaCircle is not open source. You may read the code and run an unmodified copy to evaluate it. Any
-other use needs written permission from Kent Jester Gatchalian. See [LICENSE](LICENSE).
+SantaCircle is not open source. You may read the code and run an unmodified copy to evaluate it.
+Any other use needs written permission from [kntucky-y](https://github.com/kntucky-y). See [LICENSE](LICENSE).
 
 <br />
 
