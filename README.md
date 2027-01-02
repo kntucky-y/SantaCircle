@@ -140,6 +140,11 @@ tests/                   unit, database and browser tests
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the decisions behind it.
 
+## License
+
+SantaCircle is not open source. You may read the code and run an unmodified copy to evaluate it.
+Any other use needs written permission from [kntucky-y](https://github.com/kntucky-y). See [LICENSE](LICENSE).
+
 <br />
 
-<p align="center"><sub>Built in Cebu by <a href="https://github.com/kntucky-y">Kent Jester Gatchalian</a></sub></p>
+<p align="center"><sub>Built in Cebu by <a href="https://github.com/kntucky-y">kntucky-y</a></sub></p>
