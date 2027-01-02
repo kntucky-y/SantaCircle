@@ -184,6 +184,25 @@
   animation: rise 700ms var(--ease-soft) backwards;
 }
 
+/* The footer's tip link, cut like a gift tag with a ribbon hole. It swings a little on hover. */
+@utility gift-tag {
+  position: relative;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  transform-origin: 10px 50%;
+
+  &:hover,
+  &:focus-visible {
+    transform: rotate(-4deg) translateY(-1px);
+  }
+
+  /* The cut edge would clip an outline, so the ring sits inside. */
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
